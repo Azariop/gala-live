@@ -2,6 +2,7 @@
 
 {% set lang = app.request.hasSession ? app.request.session.get('lang', 'fr') : 'fr' %}
 {% set isAr = lang == 'ar' %}
+{% set contactMode = prefill.contact_mode ?? 'telephone' %}
 
 {% block title %}{{ isAr ? 'وعد بالتبرع — جمعية الأمل' : 'Promesse de don — Association Espoir' }}{% endblock %}
 
@@ -37,23 +38,21 @@
                     </p>
                 </div>
 
-                {# Bouton Copier l'IBAN si renseigné dans l'Admin #}
                 {% if cagnotte and cagnotte.iban %}
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-center">
                         <div class="text-xs font-bold uppercase text-slate-500">
-                            {{ isAr ? 'للتحويل البنكي المباشر (IBAN)' : 'Faire le virement maintenant (IBAN)' }}
+                            {{ isAr ? 'لإجراء التحويل البنكي الآن (RIB / IBAN)' : 'RIB de l\'association pour votre virement' }}
                         </div>
-                        <div id="texte-iban" class="font-mono text-sm sm:text-base font-bold text-slate-900 break-all select-all" dir="ltr">
+                        <div id="texte-rib-succes" class="font-mono text-sm sm:text-base font-bold text-slate-900 break-all select-all" dir="ltr">
                             {{ cagnotte.iban }}
                         </div>
-                        <button type="button" onclick="copierIban(this)"
+                        <button type="button" onclick="copierRib('texte-rib-succes', this)"
                                 class="w-full py-3 rounded-xl bg-espoir-fonce text-white font-bold text-sm active:scale-95 transition">
-                            {{ isAr ? 'نسخ رقم الحساب (IBAN)' : 'Copier l\'IBAN' }}
+                            {{ isAr ? 'نسخ رقم الحساب (RIB)' : 'Copier le RIB' }}
                         </button>
                     </div>
                 {% endif %}
 
-                {# Bouton droit à l'erreur (2 minutes) #}
                 <form method="post" action="{{ path('app_promesse_corriger') }}" class="text-center">
                     <input type="hidden" name="_token" value="{{ csrf_token('corriger_promesse_invite') }}">
                     <button type="submit"
@@ -64,7 +63,7 @@
 
                 <div class="grid grid-cols-2 gap-2.5 pt-2">
                     <a href="{{ path('app_live') }}" class="py-3 text-center rounded-full bg-espoir-doux text-espoir-fonce font-bold text-sm">
-                        {{ isAr ? 'الشاشة المباشرة' : 'Voir le direct' }}
+                        {{ isAr ? 'العداد المباشر' : 'Voir le direct' }}
                     </a>
                     <a href="{{ path('app_home') }}" class="py-3 text-center rounded-full border border-slate-300 font-semibold text-sm text-slate-700">
                         {{ isAr ? 'الرئيسية' : 'Accueil' }}
@@ -78,13 +77,31 @@
                 </div>
             {% endif %}
 
+            {% if cagnotte and cagnotte.iban %}
+                <div class="mt-4 p-3.5 rounded-2xl bg-espoir-doux/70 border border-espoir flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold uppercase text-espoir-fonce">
+                            {{ isAr ? 'رقم الحساب البنكي للجمعية (RIB)' : 'RIB de l\'association' }}
+                        </div>
+                        <div id="texte-rib-form" class="font-mono text-xs sm:text-sm font-bold text-slate-800 break-all select-all" dir="ltr">
+                            {{ cagnotte.iban }}
+                        </div>
+                    </div>
+                    <button type="button" onclick="copierRib('texte-rib-form', this)"
+                            class="shrink-0 px-4 py-2.5 rounded-xl bg-espoir-fonce text-white font-bold text-xs sm:text-sm active:scale-95 transition">
+                        {{ isAr ? 'نسخ رقم الحساب (RIB)' : 'Copier le RIB' }}
+                    </button>
+                </div>
+            {% endif %}
+
             <form id="form-promesse" method="post" class="mt-5 space-y-5">
                 <input type="hidden" name="_token" value="{{ csrf_token('promesse_don') }}">
+                <input type="hidden" name="contact_mode" id="contact_mode" value="{{ contactMode }}">
 
-                <!-- Montant -->
+                <!-- 1. Montant -->
                 <div>
                     <label for="montant" class="block text-sm font-bold text-slate-800 mb-2">
-                        {{ isAr ? 'مبلغ التبرع (€) *' : 'Montant (€) *' }}
+                        {{ isAr ? '1. مبلغ التبرع (€) *' : '1. Montant de votre promesse (€) *' }}
                     </label>
                     <div class="grid grid-cols-3 gap-2 mb-3">
                         {% for m in [20, 50, 100, 200, 500, 1000] %}
@@ -97,75 +114,95 @@
                     <input type="number" inputmode="numeric" step="1" min="1"
                            id="montant" name="montant" required
                            value="{{ prefill.montant ?? '' }}"
-                           oninput="majCerfa()"
-                           placeholder="{{ isAr ? 'أدخل مبلغاً آخر باليورو' : 'Autre montant en €' }}"
+                           placeholder="{{ isAr ? 'أدخل مبلغاً آخر باليورو' : 'Ou saisissez un autre montant en €' }}"
                            class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-lime-600">
-
-                    {# Calculateur automatique CERFA 66% si activé par l'Admin #}
-                    {% if cagnotte and cagnotte.afficherCerfa %}
-                        <div id="info-cerfa" class="hidden mt-2.5 p-3 rounded-xl bg-espoir-doux text-espoir-fonce text-xs sm:text-sm text-center font-medium"></div>
-                    {% endif %}
                 </div>
 
-                <!-- Coordonnées -->
+                <!-- 2. Vos informations -->
                 <div class="space-y-3.5">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-espoir-fonce">{{ isAr ? 'لماذا نطلب هذه المعلومات؟' : 'Pourquoi ces informations sont-elles obligatoires ?' }}</strong><br>
+                        {{ isAr ? 'تبقى بياناتكم سرية تماماً لدى الجمعية فقط للتواصل معكم بعد الوعد بالتبرع وإرسال المعلومات الإضافية لاحقاً.' : 'Vos données restent strictement chez l\'association. Elles servent uniquement à pouvoir vous recontacter après votre promesse de don et vous transmettre les informations complémentaires.' }}
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'الاسم الشخصي *' : 'Prénom *' }}</label>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">{{ isAr ? 'الاسم الشخصي *' : 'Prénom *' }}</label>
                             <input type="text" name="prenom" required value="{{ prefill.prenom ?? '' }}"
                                    class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'اللقب / اسم العائلة *' : 'Nom *' }}</label>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">{{ isAr ? 'اللقب / اسم العائلة *' : 'Nom *' }}</label>
                             <input type="text" name="nom" required value="{{ prefill.nom ?? '' }}"
                                    class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
                         </div>
                     </div>
 
+                    <!-- Numéro de table obligatoire -->
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'رقم الهاتف *' : 'Téléphone *' }}</label>
-                        <input type="tel" inputmode="tel" name="telephone" required value="{{ prefill.telephone ?? '' }}" placeholder="06 00 00 00 00"
-                               class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                        <label for="table" class="block text-sm font-bold text-slate-700 mb-1">
+                            {{ isAr ? 'رقم الطاولة *' : 'Numéro de votre table *' }}
+                        </label>
+                        <input type="text" inputmode="numeric" id="table" name="table" required
+                               value="{{ prefill.table ?? '' }}"
+                               placeholder="{{ isAr ? 'مثال: 12' : 'Ex : 12' }}"
+                               class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-lg font-bold text-center">
                     </div>
 
+                    <!-- Choix exclusif Téléphone OU E-mail -->
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'البريد الإلكتروني (لإرسال الوصل و RIB) *' : 'Email (pour RIB / CERFA) *' }}</label>
-                        <input type="email" inputmode="email" name="email" required value="{{ prefill.email ?? '' }}" placeholder="nom@exemple.fr"
-                               class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
-                    </div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">
+                            {{ isAr ? 'كيف نعيد التواصل معكم؟ (اختر وسيلة واحدة) *' : 'Comment vous recontacter ? (choisissez un seul moyen) *' }}
+                        </label>
+                        <div class="grid grid-cols-2 gap-2.5 mb-3">
+                            <button type="button" id="btn-mode-tel" onclick="choisirModeContact('telephone')"
+                                    class="py-3 rounded-2xl font-bold text-sm border transition">
+                                {{ isAr ? 'رقم الهاتف' : 'Téléphone' }}
+                            </button>
+                            <button type="button" id="btn-mode-email" onclick="choisirModeContact('email')"
+                                    class="py-3 rounded-2xl font-bold text-sm border transition">
+                                {{ isAr ? 'البريد الإلكتروني' : 'E-mail' }}
+                            </button>
+                        </div>
 
-                    <div class="grid grid-cols-3 gap-3">
-                        <div class="col-span-2">
-                            <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'العنوان (اختياري)' : 'Adresse (CERFA)' }}</label>
-                            <input type="text" name="adresse" value="{{ prefill.adresse ?? '' }}" placeholder="{{ isAr ? 'اختياري' : 'Optionnel' }}"
+                        <div id="champ-telephone">
+                            <label for="input-telephone" class="block text-xs font-bold text-slate-600 mb-1">
+                                {{ isAr ? 'رقم الهاتف *' : 'Votre numéro de téléphone *' }}
+                            </label>
+                            <input type="tel" inputmode="tel" id="input-telephone" name="telephone"
+                                   value="{{ prefill.telephone ?? '' }}" placeholder="06 00 00 00 00"
                                    class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'رقم الطاولة' : 'Table' }}</label>
-                            <input type="text" inputmode="numeric" name="table" value="{{ prefill.table ?? '' }}" placeholder="N°"
-                                   class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base text-center font-bold">
+
+                        <div id="champ-email" class="hidden">
+                            <label for="input-email" class="block text-xs font-bold text-slate-600 mb-1">
+                                {{ isAr ? 'البريد الإلكتروني *' : 'Votre adresse e-mail *' }}
+                            </label>
+                            <input type="email" inputmode="email" id="input-email" name="email"
+                                   value="{{ prefill.email ?? '' }}" placeholder="nom@exemple.fr"
+                                   class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
                         </div>
                     </div>
 
                     <!-- Petit mot / Doua facultatif -->
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">
-                            {{ isAr ? 'كلمة طيبة أو دعاء (اختياري — يُعرض على الشاشة بعد المراجعة)' : 'Petit mot / Intention / Doua (optionnel)' }}
+                            {{ isAr ? 'كلمة طيبة أو دعاء (اختياري)' : 'Petit mot / Intention / Doua (optionnel)' }}
                         </label>
                         <textarea name="message" rows="2" maxlength="220"
-                                  placeholder="{{ isAr ? 'مثال: اللهم ارحم والدي واجعله صدقة جارية...' : 'Ex : Une prière pour un proche disparu...' }}"
+                                  placeholder="{{ isAr ? 'مثال: اللهم ارحم والدي واجعله صدقة جارية...' : 'Ex : Une prière pour un proche...' }}"
                                   class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">{{ prefill.message ?? '' }}</textarea>
                     </div>
                 </div>
 
-                <!-- Anonyme écran -->
-                <label class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
-                    <input type="checkbox" name="anonyme_ecran" value="1" class="mt-0.5 w-5 h-5 accent-lime-800 shrink-0"
+                <!-- Anonyme sur l'écran géant -->
+                <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-espoir-doux/70 border-2 border-espoir cursor-pointer">
+                    <input type="checkbox" name="anonyme_ecran" value="1" class="mt-1 w-6 h-6 accent-lime-800 shrink-0"
                            {{ (prefill.anonyme_ecran ?? '') == '1' ? 'checked' : '' }}>
-                    <span class="text-sm text-slate-700 leading-snug">
-                        <strong>{{ isAr ? 'إخفاء اسمي على الشاشة الكبيرة' : 'Rester anonyme sur l\'écran géant' }}</strong><br>
-                        <span class="text-xs text-slate-500">
-                            {{ isAr ? 'تبقى معلوماتك سرية لدى الجمعية فقط لإرسال رقم الحساب والوصل.' : 'Vos coordonnées restent confidentielles (uniquement pour le RIB et le CERFA).' }}
+                    <span class="text-sm text-slate-800 leading-snug">
+                        <strong class="text-base text-espoir-fonce">{{ isAr ? 'البقاء مجهولاً على الشاشة الكبيرة' : 'Rester anonyme sur l\'écran géant' }}</strong><br>
+                        <span class="text-xs sm:text-sm text-slate-600">
+                            {{ isAr ? 'إذا أردت أن تبقى مجهولاً، اضغط على هذا الزر: لن يظهر اسمك على الشاشة الكبيرة، وستبقى معلوماتك سرية لدى الجمعية فقط.' : 'Si vous souhaitez rester anonyme, cochez cette case : votre nom ne s\'affichera pas sur l\'écran géant, vos informations restent uniquement chez l\'association.' }}
                         </span>
                     </span>
                 </label>
@@ -198,34 +235,75 @@
         });
         btn.classList.remove('bg-espoir-doux', 'text-espoir-fonce');
         btn.classList.add('bg-espoir-fonce', 'text-white');
-        majCerfa();
     }
 
-    function majCerfa() {
-        const box = document.getElementById('info-cerfa');
-        if (!box) return;
-        const val = parseFloat(document.getElementById('montant').value);
-        if (!val || val <= 0) {
-            box.classList.add('hidden');
-            return;
+    function choisirModeContact(mode) {
+        const modeInput = document.getElementById('contact_mode');
+        const champTel = document.getElementById('champ-telephone');
+        const champEmail = document.getElementById('champ-email');
+        const inputTel = document.getElementById('input-telephone');
+        const inputEmail = document.getElementById('input-email');
+        const btnTel = document.getElementById('btn-mode-tel');
+        const btnEmail = document.getElementById('btn-mode-email');
+
+        if (!modeInput) return;
+        modeInput.value = mode;
+
+        if (mode === 'email') {
+            champTel.classList.add('hidden');
+            champEmail.classList.remove('hidden');
+            inputTel.required = false;
+            inputTel.disabled = true;
+            inputEmail.disabled = false;
+            inputEmail.required = true;
+
+            btnEmail.className = 'py-3 rounded-2xl font-bold text-sm border transition bg-espoir-fonce text-white border-espoir-fonce';
+            btnTel.className = 'py-3 rounded-2xl font-bold text-sm border transition bg-white text-slate-700 border-slate-300';
+        } else {
+            champEmail.classList.add('hidden');
+            champTel.classList.remove('hidden');
+            inputEmail.required = false;
+            inputEmail.disabled = true;
+            inputTel.disabled = false;
+            inputTel.required = true;
+
+            btnTel.className = 'py-3 rounded-2xl font-bold text-sm border transition bg-espoir-fonce text-white border-espoir-fonce';
+            btnEmail.className = 'py-3 rounded-2xl font-bold text-sm border transition bg-white text-slate-700 border-slate-300';
         }
-        const coutReel = Math.round(val * 0.34);
-        box.classList.remove('hidden');
-        box.innerHTML = isAr
-            ? `بعد التخفيض الضريبي (66% - CERFA)، تكلفتك الحقيقية هي <strong>${coutReel} €</strong> فقط.`
-            : `Après déduction fiscale (66 % CERFA), ce don ne vous revient qu'à <strong>${coutReel} €</strong>.`;
     }
 
-    function copierIban(btn) {
-        const iban = document.getElementById('texte-iban').textContent.trim();
-        navigator.clipboard.writeText(iban).then(() => {
-            btn.textContent = isAr ? 'تم النسخ ✓' : 'IBAN copié ✓';
-            setTimeout(() => {
-                btn.textContent = isAr ? 'نسخ رقم الحساب (IBAN)' : 'Copier l\'IBAN';
-            }, 2500);
-        });
+    function copierRib(elementId, btn) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        const rib = el.textContent.trim();
+        const labelBase = isAr ? 'نسخ رقم الحساب (RIB)' : 'Copier le RIB';
+        const labelOk = isAr ? 'تم النسخ ✓' : 'RIB copié ✓';
+
+        const confirmer = () => {
+            btn.textContent = labelOk;
+            setTimeout(() => { btn.textContent = labelBase; }, 2500);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(rib).then(confirmer).catch(() => {
+                fallbackCopie(rib);
+                confirmer();
+            });
+        } else {
+            fallbackCopie(rib);
+            confirmer();
+        }
     }
 
-    majCerfa();
+    function fallbackCopie(texte) {
+        const tmp = document.createElement('textarea');
+        tmp.value = texte;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+    }
+
+    choisirModeContact('{{ contactMode }}');
 </script>
 {% endblock %}

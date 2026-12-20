@@ -3,136 +3,258 @@
 {% block title %}Écran Géant — Gala Association Espoir{% endblock %}
 {% block navbar %}{% endblock %}
 
+{% block stylesheets %}
+<style>
+    .live-gala-bg {
+        background-color: #0b291d;
+        background-image:
+            radial-gradient(ellipse 60% 55% at 36% 48%, rgba(226, 190, 96, 0.11) 0%, rgba(24, 78, 54, 0.25) 45%, transparent 78%),
+            radial-gradient(ellipse 80% 70% at 85% 15%, rgba(30, 96, 66, 0.35) 0%, transparent 65%),
+            linear-gradient(145deg, #0b2b1e 0%, #113a29 48%, #092117 100%);
+    }
+
+    /* Motif géométrique oriental ultra-discret en filigrane */
+    .live-pattern {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23e5c774' stroke-width='0.85' stroke-opacity='0.11'%3E%3Crect x='17' y='17' width='50' height='50'/%3E%3Crect x='17' y='17' width='50' height='50' transform='rotate(45 42 42)'/%3E%3Cpath d='M42 0 L52 17 M42 0 L32 17 M42 84 L52 67 M42 84 L32 67 M0 42 L17 32 M0 42 L17 52 M84 42 L67 32 M84 42 L67 52'/%3E%3Ccircle cx='42' cy='42' r='11' stroke-opacity='0.08'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 84px 84px;
+        mask-image: radial-gradient(ellipse 90% 85% at 50% 50%, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.9) 100%);
+        -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 50%, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.9) 100%);
+    }
+
+    /* Cartes verre émeraude + fin liseré doré + ombre douce */
+    .gala-card {
+        background: linear-gradient(155deg, rgba(22, 68, 49, 0.68) 0%, rgba(11, 41, 29, 0.84) 100%);
+        border: 1px solid rgba(218, 184, 96, 0.46);
+        box-shadow:
+            0 20px 50px rgba(0, 0, 0, 0.42),
+            0 6px 28px rgba(218, 184, 96, 0.11),
+            inset 0 1px 0 rgba(246, 229, 174, 0.16);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .gala-card-main {
+        background:
+            radial-gradient(circle at 50% 42%, rgba(235, 198, 102, 0.08) 0%, transparent 56%),
+            linear-gradient(160deg, rgba(24, 72, 52, 0.72) 0%, rgba(10, 38, 27, 0.88) 100%);
+        border: 1px solid rgba(222, 188, 98, 0.52);
+        box-shadow:
+            0 24px 60px rgba(0, 0, 0, 0.45),
+            0 10px 36px rgba(218, 184, 96, 0.16),
+            inset 0 1px 0 rgba(246, 229, 174, 0.2);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Lueur lumineuse autour de la jauge */
+    .gauge-halo {
+        background: radial-gradient(circle at 50% 46%, rgba(102, 206, 92, 0.12) 0%, rgba(236, 194, 89, 0.10) 38%, transparent 70%);
+    }
+
+    .glow-encaisse {
+        filter: drop-shadow(0 0 10px rgba(84, 210, 82, 0.55));
+    }
+
+    .glow-promesse {
+        filter: drop-shadow(0 0 10px rgba(240, 197, 88, 0.55));
+    }
+
+    .gala-btn {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(222, 188, 98, 0.45);
+        color: #f3e8c6;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+        backdrop-filter: blur(6px);
+    }
+
+    .gala-btn:hover {
+        background: rgba(222, 188, 98, 0.18);
+        border-color: rgba(240, 214, 140, 0.75);
+    }
+
+    .gala-stat-encaisse {
+        background: linear-gradient(160deg, rgba(44, 114, 59, 0.42) 0%, rgba(19, 64, 41, 0.58) 100%);
+        border: 1px solid rgba(114, 208, 102, 0.48);
+        box-shadow: inset 0 1px 0 rgba(160, 240, 148, 0.15);
+    }
+
+    .gala-stat-promesses {
+        background: linear-gradient(160deg, rgba(162, 124, 42, 0.26) 0%, rgba(44, 52, 26, 0.52) 100%);
+        border: 1px solid rgba(226, 188, 94, 0.48);
+        box-shadow: inset 0 1px 0 rgba(248, 224, 152, 0.15);
+    }
+
+    .gala-stat-objectif {
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(13, 46, 33, 0.58) 100%);
+        border: 1px solid rgba(218, 184, 96, 0.36);
+        box-shadow: inset 0 1px 0 rgba(246, 229, 174, 0.12);
+    }
+</style>
+{% endblock %}
+
 {% block body %}
-<div class="min-h-screen bg-[#182210] text-white flex flex-col justify-between p-5 lg:p-9 relative overflow-hidden" dir="ltr">
+<div class="live-gala-bg min-h-screen text-[#f5f2e6] flex flex-col justify-between p-5 lg:p-9 relative overflow-hidden" dir="ltr">
+    <!-- Filigrane géométrique discret -->
+    <div class="live-pattern pointer-events-none absolute inset-0 z-0"></div>
 
     <!-- En-tête -->
     <div class="flex flex-wrap items-center justify-between gap-4 z-10">
         <div>
-            <div class="text-xs uppercase tracking-widest text-[#b8da82] font-semibold">
+            <div class="text-xs sm:text-sm uppercase tracking-[0.2em] text-[#e6d29a] font-semibold">
                 Association Espoir · جمعية الأمل · Saint-Marcel-lès-Valence
             </div>
-            <h1 id="cagnotte-nom" class="font-titre text-2xl sm:text-4xl lg:text-5xl mt-1 text-white">
-                {{ cagnotte ? cagnotte.nom : 'Gala Caritatif' }}
+            <h1 id="cagnotte-nom" class="font-titre text-3xl sm:text-4xl lg:text-5xl mt-1 text-[#f2e2b0]"
+                style="text-shadow: 0 2px 18px rgba(0,0,0,0.45);">
+                {{ cagnotte ? cagnotte.nom : 'Gala Association Espoir' }}
             </h1>
         </div>
 
         <div class="flex items-center gap-2.5">
             <button onclick="toggleFullScreen()"
-                    class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium transition">
+                    class="gala-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition">
                 Plein écran
             </button>
             <a href="{{ path('app_home') }}"
-               class="px-4 py-2 rounded-full border border-white/20 hover:bg-white/10 text-xs sm:text-sm transition">
+               class="gala-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition">
                 Accueil
             </a>
         </div>
     </div>
 
-    <!-- Bandeau message libre de l'Admin (ex : "Plus que 1 200 € avant minuit !") -->
-    <div id="bandeau-admin" class="hidden mt-4 z-10 bg-[#c99728] text-[#182210] rounded-2xl px-6 py-3 text-center font-bold text-lg lg:text-2xl shadow-lg"></div>
+    <!-- Bandeau message libre de l'Admin -->
+    <div id="bandeau-admin"
+         class="hidden mt-4 z-10 rounded-2xl px-6 py-3 text-center font-bold text-lg lg:text-2xl shadow-lg"
+         style="background: linear-gradient(90deg, #cfa13e 0%, #ebd082 50%, #cfa13e 100%); color: #0e2c1f;">
+    </div>
 
     <!-- Zone principale -->
-    <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center my-6 z-10 flex-1">
+    <div class="grid lg:grid-cols-12 gap-6 lg:gap-7 items-stretch my-6 z-10 flex-1">
         <!-- Colonne Jauge -->
-        <div class="lg:col-span-8 flex flex-col items-center justify-center bg-white/[0.04] border border-white/10 rounded-3xl p-6 lg:p-10">
+        <div class="lg:col-span-8 gala-card-main rounded-3xl p-6 lg:p-10 flex flex-col items-center justify-center relative overflow-hidden">
+            <div class="gauge-halo pointer-events-none absolute inset-0"></div>
 
             <!-- STYLE 1 : ARC DE CERCLE -->
-            <div id="graph-arc" class="w-full max-w-2xl relative hidden">
-                <svg viewBox="0 0 400 230" class="w-full overflow-visible">
+            <div id="graph-arc" class="w-full max-w-2xl relative hidden z-10">
+                <svg viewBox="0 0 400 235" class="w-full overflow-visible">
+                    <defs>
+                        <linearGradient id="grad-encaisse" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#3eb948" />
+                            <stop offset="100%" stop-color="#7ce063" />
+                        </linearGradient>
+                        <linearGradient id="grad-promesse" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#e5b84b" />
+                            <stop offset="100%" stop-color="#f6d57a" />
+                        </linearGradient>
+                    </defs>
                     <path d="M 35 200 A 165 165 0 0 1 365 200"
-                          fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="30" stroke-linecap="round" />
+                          fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="30" stroke-linecap="round" />
                     <path id="arc-promesse" d="M 35 200 A 165 165 0 0 1 365 200"
-                          fill="none" stroke="#60a5fa" stroke-width="30" stroke-linecap="round"
+                          fill="none" stroke="url(#grad-promesse)" stroke-width="30" stroke-linecap="round"
+                          class="glow-promesse"
                           stroke-dasharray="518.36" stroke-dashoffset="518.36"
                           style="transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);" />
                     <path id="arc-encaisse" d="M 35 200 A 165 165 0 0 1 365 200"
-                          fill="none" stroke="#d4a336" stroke-width="30" stroke-linecap="round"
+                          fill="none" stroke="url(#grad-encaisse)" stroke-width="30" stroke-linecap="round"
+                          class="glow-encaisse"
                           stroke-dasharray="518.36" stroke-dashoffset="518.36"
                           style="transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);" />
                 </svg>
-                <div class="absolute inset-x-0 bottom-2 text-center">
-                    <div id="arc-total" class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-[#e5be5c]">0 €</div>
-                    <div id="arc-objectif" class="text-white/75 text-base sm:text-lg mt-1">Objectif : 0 €</div>
+                <div class="absolute inset-x-0 bottom-3 text-center">
+                    <div id="arc-total" class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-[#fbf6e4]"
+                         style="text-shadow: 0 4px 24px rgba(0,0,0,0.45), 0 0 28px rgba(242, 222, 160, 0.25);">
+                        0 €
+                    </div>
+                    <div id="arc-objectif" class="text-[#d6dec9]/85 text-base sm:text-lg font-medium mt-1">
+                        Objectif : 0 €
+                    </div>
                 </div>
             </div>
 
             <!-- STYLE 2 : ANNEAU 360° -->
-            <div id="graph-anneau" class="w-64 h-64 lg:w-96 lg:h-96 relative hidden flex items-center justify-center">
-                <svg viewBox="0 0 300 300" class="w-full h-full -rotate-90">
-                    <circle cx="150" cy="150" r="125" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="24" />
-                    <circle id="anneau-promesse" cx="150" cy="150" r="125" fill="none" stroke="#60a5fa" stroke-width="24"
-                            stroke-linecap="round" stroke-dasharray="785.4" stroke-dashoffset="785.4"
+            <div id="graph-anneau" class="w-64 h-64 lg:w-96 lg:h-96 relative hidden flex items-center justify-center z-10">
+                <svg viewBox="0 0 300 300" class="w-full h-full -rotate-90 overflow-visible">
+                    <circle cx="150" cy="150" r="125" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="24" />
+                    <circle id="anneau-promesse" cx="150" cy="150" r="125" fill="none" stroke="#eec45c" stroke-width="24"
+                            class="glow-promesse" stroke-linecap="round" stroke-dasharray="785.4" stroke-dashoffset="785.4"
                             style="transition: stroke-dashoffset 1s ease;" />
-                    <circle id="anneau-encaisse" cx="150" cy="150" r="125" fill="none" stroke="#d4a336" stroke-width="24"
-                            stroke-linecap="round" stroke-dasharray="785.4" stroke-dashoffset="785.4"
+                    <circle id="anneau-encaisse" cx="150" cy="150" r="125" fill="none" stroke="#5ad058" stroke-width="24"
+                            class="glow-encaisse" stroke-linecap="round" stroke-dasharray="785.4" stroke-dashoffset="785.4"
                             style="transition: stroke-dashoffset 1s ease;" />
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-                    <div id="anneau-total" class="text-4xl lg:text-5xl font-black text-[#e5be5c]">0 €</div>
-                    <div id="anneau-objectif" class="text-white/75 text-sm lg:text-base mt-1">Objectif : 0 €</div>
+                    <div id="anneau-total" class="text-4xl lg:text-5xl font-black text-[#fbf6e4]"
+                         style="text-shadow: 0 4px 20px rgba(0,0,0,0.45);">0 €</div>
+                    <div id="anneau-objectif" class="text-[#d6dec9]/85 text-sm lg:text-base mt-1">Objectif : 0 €</div>
                 </div>
             </div>
 
             <!-- STYLE 3 : BARRE CINÉMA -->
-            <div id="graph-barre" class="w-full max-w-2xl hidden py-8">
+            <div id="graph-barre" class="w-full max-w-2xl hidden py-8 z-10">
                 <div class="flex items-end justify-between mb-4">
                     <div>
-                        <span class="text-xs uppercase tracking-widest text-white/60">Total collecté</span>
-                        <div id="barre-total" class="text-5xl lg:text-6xl font-black text-[#e5be5c]">0 €</div>
+                        <span class="text-xs uppercase tracking-widest text-[#e6d29a]/80 font-semibold">Total collecté</span>
+                        <div id="barre-total" class="text-5xl lg:text-6xl font-black text-[#fbf6e4]">0 €</div>
                     </div>
-                    <div id="barre-objectif" class="text-xl text-white/80 font-semibold">Objectif : 0 €</div>
+                    <div id="barre-objectif" class="text-xl text-[#d6dec9]/85 font-semibold">Objectif : 0 €</div>
                 </div>
-                <div class="w-full h-12 bg-white/10 rounded-full overflow-hidden flex">
-                    <div id="barre-encaisse" class="h-full bg-[#d4a336] transition-all duration-1000" style="width: 0%"></div>
-                    <div id="barre-promesse" class="h-full bg-[#60a5fa] transition-all duration-1000" style="width: 0%"></div>
+                <div class="w-full h-12 bg-white/10 border border-[#e5c774]/25 rounded-full overflow-hidden flex p-1">
+                    <div id="barre-encaisse" class="h-full rounded-l-full transition-all duration-1000"
+                         style="width: 0%; background: linear-gradient(90deg, #3eb948, #7ce063); box-shadow: 0 0 14px rgba(84,210,82,0.5);"></div>
+                    <div id="barre-promesse" class="h-full transition-all duration-1000"
+                         style="width: 0%; background: linear-gradient(90deg, #e5b84b, #f6d57a); box-shadow: 0 0 14px rgba(240,197,88,0.5);"></div>
                 </div>
             </div>
 
             <!-- Légende Encaissé vs Promesses -->
-            <div class="grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-2xl mt-7 pt-6 border-t border-white/10 text-center">
-                <div class="bg-white/5 border border-[#d4a336]/40 rounded-2xl p-3 sm:p-4">
-                    <div class="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-wider text-[#e5be5c] font-semibold">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#d4a336]"></span> Encaissé
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-2xl mt-7 pt-6 border-t border-[#e5c774]/20 text-center z-10">
+                <div class="gala-stat-encaisse rounded-2xl p-3 sm:p-4">
+                    <div class="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-wider text-[#9de691] font-bold">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#66d960] shadow-[0_0_8px_#66d960]"></span> Encaissé
                     </div>
-                    <div id="stat-encaisse" class="text-xl sm:text-3xl font-bold mt-1">0 €</div>
+                    <div id="stat-encaisse" class="text-xl sm:text-3xl font-black text-[#fbf6e4] mt-1">0 €</div>
                 </div>
-                <div class="bg-white/5 border border-blue-400/40 rounded-2xl p-3 sm:p-4">
-                    <div class="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-wider text-blue-300 font-semibold">
-                        <span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span> Promesses
+                <div class="gala-stat-promesses rounded-2xl p-3 sm:p-4">
+                    <div class="flex items-center justify-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-wider text-[#f3cf74] font-bold">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#f0c457] shadow-[0_0_8px_#f0c457]"></span> Promesses
                     </div>
-                    <div id="stat-promesses" class="text-xl sm:text-3xl font-bold mt-1">0 €</div>
+                    <div id="stat-promesses" class="text-xl sm:text-3xl font-black text-[#fbf6e4] mt-1">0 €</div>
                 </div>
-                <div class="bg-white/5 border border-white/15 rounded-2xl p-3 sm:p-4">
-                    <div class="text-[11px] sm:text-xs uppercase tracking-wider text-[#b8da82] font-semibold">Objectif</div>
-                    <div id="stat-pourcent" class="text-xl sm:text-3xl font-bold mt-1 text-[#b8da82]">0 %</div>
+                <div class="gala-stat-objectif rounded-2xl p-3 sm:p-4">
+                    <div class="text-[11px] sm:text-xs uppercase tracking-wider text-[#e2d2a0] font-bold">Objectif</div>
+                    <div id="stat-pourcent" class="text-xl sm:text-3xl font-black mt-1 text-[#f3cf74]">0 %</div>
                 </div>
             </div>
         </div>
 
         <!-- Colonne Droite -->
-        <div class="lg:col-span-4 space-y-5">
-            <div id="bloc-top" class="bg-white/[0.04] border border-white/10 rounded-3xl p-5">
-                <h2 class="font-titre text-xl text-[#e5be5c] mb-3">Top Donateurs</h2>
-                <ul id="liste-top" class="space-y-2 text-sm">
-                    <li class="text-white/50">En attente des premiers dons...</li>
+        <div class="lg:col-span-4 flex flex-col gap-5 justify-between">
+            <div id="bloc-top" class="gala-card rounded-3xl p-5 lg:p-6 flex-1 flex flex-col">
+                <h2 class="font-titre text-xl lg:text-2xl text-[#eed899] pb-3 border-b border-[#e5c774]/20">
+                    Top Donateurs
+                </h2>
+                <ul id="liste-top" class="divide-y divide-[#e5c774]/15 text-sm lg:text-[15px] mt-1">
+                    <li class="py-3 text-[#d6dec9]/60">En attente des premiers dons...</li>
                 </ul>
             </div>
 
-            <div class="bg-white/[0.04] border border-white/10 rounded-3xl p-5">
-                <h2 class="font-titre text-xl text-[#b8da82] mb-3">Derniers dons</h2>
-                <ul id="liste-derniers" class="space-y-2 text-sm">
-                    <li class="text-white/50">En attente des premiers dons...</li>
+            <div class="gala-card rounded-3xl p-5 lg:p-6 flex-1 flex flex-col">
+                <h2 class="font-titre text-xl lg:text-2xl text-[#eed899] pb-3 border-b border-[#e5c774]/20">
+                    Derniers dons
+                </h2>
+                <ul id="liste-derniers" class="divide-y divide-[#e5c774]/15 text-sm lg:text-[15px] mt-1">
+                    <li class="py-3 text-[#d6dec9]/60">En attente des premiers dons...</li>
                 </ul>
             </div>
         </div>
     </div>
 
-    <!-- Encart respectueux pour les Petits mots / Douas validés par l'Admin -->
-    <div id="bloc-douas" class="hidden z-10 bg-white/[0.06] border border-white/15 rounded-2xl px-6 py-4 text-center">
-        <div class="text-xs uppercase tracking-widest text-[#b8da82] mb-1">Pensées & Invocations · دعاء وكلمات طيبة</div>
-        <p id="texte-doua" class="text-lg lg:text-2xl italic text-white/95" dir="auto"></p>
-        <div id="auteur-doua" class="text-xs text-white/60 mt-1"></div>
+    <!-- Encart respectueux pour les Petits mots / Douas validés -->
+    <div id="bloc-douas" class="hidden z-10 gala-card rounded-2xl px-6 py-4 text-center">
+        <div class="text-xs uppercase tracking-[0.2em] text-[#e6d29a] font-semibold mb-1">
+            Pensées & Invocations · دعاء وكلمات طيبة
+        </div>
+        <p id="texte-doua" class="text-lg lg:text-2xl italic text-[#fbf6e4]" dir="auto"></p>
+        <div id="auteur-doua" class="text-xs text-[#e6d29a]/80 mt-1"></div>
     </div>
 </div>
 {% endblock %}
@@ -156,7 +278,12 @@
 
     function lancerConfettis(intensite = 80) {
         if (typeof confetti === 'function') {
-            confetti({ particleCount: intensite, spread: 75, origin: { y: 0.65 } });
+            confetti({
+                particleCount: intensite,
+                spread: 75,
+                origin: { y: 0.65 },
+                colors: ['#5ad058', '#9bc362', '#f0c457', '#fbf6e4']
+            });
         }
     }
 
@@ -187,7 +314,6 @@
 
             document.getElementById('cagnotte-nom').textContent = data.nom;
 
-            // Bandeau libre Admin
             const bandeau = document.getElementById('bandeau-admin');
             if (data.messageBandeau) {
                 bandeau.textContent = data.messageBandeau;
@@ -196,7 +322,6 @@
                 bandeau.classList.add('hidden');
             }
 
-            // Messages / Douas validés
             const etaitVide = listeMessages.length === 0;
             listeMessages = data.messagesValides || [];
             if (etaitVide && listeMessages.length > 0) {
@@ -239,30 +364,34 @@
             document.getElementById('bloc-top').classList.toggle('hidden', !data.afficherTopDonateurs);
             document.getElementById('liste-top').innerHTML = data.topDonateurs.length
                 ? data.topDonateurs.map((d, i) => `
-                    <li class="flex items-center justify-between bg-white/5 px-3.5 py-2 rounded-xl">
-                        <span class="font-medium truncate">
-                            <span class="text-[#e5be5c] font-bold mr-2">#${i + 1}</span>${escapeHtml(d.nom)}
+                    <li class="flex items-center justify-between gap-3 py-2.5">
+                        <span class="truncate text-[#f3f0e2]">
+                            <span class="text-[#e6c36a] font-bold mr-2">#${i + 1}</span>${escapeHtml(d.nom)}
                         </span>
-                        <span class="font-bold ${d.statut === 'encaisse' ? 'text-[#e5be5c]' : 'text-blue-300'}">
+                        <span class="font-bold whitespace-nowrap ${d.statut === 'encaisse' ? 'text-[#8ce47c]' : 'text-[#f3cf74]'}">
                             ${formatEuro(d.montant)}
                         </span>
                     </li>
                 `).join('')
-                : '<li class="text-white/50">En attente des premiers dons...</li>';
+                : '<li class="py-3 text-[#d6dec9]/60">En attente des premiers dons...</li>';
 
             document.getElementById('liste-derniers').innerHTML = data.derniersDons.length
-                ? data.derniersDons.map((d) => `
-                    <li class="flex items-center justify-between bg-white/5 px-3.5 py-2 rounded-xl">
+                ? data.derniersDons.map((d) => {
+                    const labelStatut = d.type === 'helloasso'
+                        ? 'HelloAsso'
+                        : (d.statut === 'encaisse' ? 'Encaissé' : 'Promesse');
+                    return `
+                    <li class="flex items-center justify-between gap-3 py-2.5">
                         <div class="truncate pr-2">
-                            <div class="font-medium truncate">${escapeHtml(d.nom)}</div>
-                            <div class="text-xs text-white/50">${d.heure} · ${d.statut === 'encaisse' ? 'Encaissé' : 'Promesse'}</div>
+                            <span class="font-medium text-[#f3f0e2]">${escapeHtml(d.nom)}</span>
+                            <span class="text-xs text-[#c7d6c3]/75 ml-1.5">· ${d.heure} · ${labelStatut}</span>
                         </div>
-                        <span class="font-bold whitespace-nowrap ${d.statut === 'encaisse' ? 'text-[#e5be5c]' : 'text-blue-300'}">
+                        <span class="font-bold whitespace-nowrap ${d.statut === 'encaisse' ? 'text-[#8ce47c]' : 'text-[#f3cf74]'}">
                             +${formatEuro(d.montant)}
                         </span>
-                    </li>
-                `).join('')
-                : '<li class="text-white/50">En attente des premiers dons...</li>';
+                    </li>`;
+                }).join('')
+                : '<li class="py-3 text-[#d6dec9]/60">En attente des premiers dons...</li>';
 
             if (dernierDonIdVu !== null && data.dernierDonId > dernierDonIdVu) {
                 lancerConfettis(90);

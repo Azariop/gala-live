@@ -11,6 +11,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: CagnotteRepository::class)]
 class Cagnotte
 {
+    public const DEFAULT_HELLOASSO_URL = 'https://www.helloasso.com/associations/association-espoir-saint-marcel-les-valence/collectes/travaux-de-mise-aux-normes-erp-etablissements-recevant-du-public';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -41,8 +43,11 @@ class Cagnotte
     #[ORM\Column(length: 60, nullable: true)]
     private ?string $iban = null;
 
-    #[ORM\Column(options: ['default' => true])]
-    private bool $afficherCerfa = true;
+    #[ORM\Column(length: 500, nullable: true)]
+    private ?string $lienHelloAsso = self::DEFAULT_HELLOASSO_URL;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $afficherCerfa = false;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $messageBandeau = null;
@@ -107,6 +112,20 @@ class Cagnotte
     public function getIban(): ?string { return $this->iban; }
     public function setIban(?string $iban): static { $this->iban = $iban; return $this; }
 
+    public function getLienHelloAsso(): string
+    {
+        $lien = trim((string) $this->lienHelloAsso);
+        return $lien !== '' ? $lien : self::DEFAULT_HELLOASSO_URL;
+    }
+
+    public function setLienHelloAsso(?string $lienHelloAsso): static
+    {
+        $this->lienHelloAsso = $lienHelloAsso !== null && trim($lienHelloAsso) !== ''
+            ? trim($lienHelloAsso)
+            : self::DEFAULT_HELLOASSO_URL;
+        return $this;
+    }
+
     public function isAfficherCerfa(): bool { return $this->afficherCerfa; }
     public function setAfficherCerfa(bool $afficherCerfa): static { $this->afficherCerfa = $afficherCerfa; return $this; }
 
@@ -115,5 +134,4 @@ class Cagnotte
 
     public function getSeuilNotificationGrosDon(): float { return $this->seuilNotificationGrosDon; }
     public function setSeuilNotificationGrosDon(float $seuil): static { $this->seuilNotificationGrosDon = $seuil; return $this; }
-    
 }

@@ -3,7 +3,7 @@
 {% set lang = app.request.hasSession ? app.request.session.get('lang', 'fr') : 'fr' %}
 {% set isAr = lang == 'ar' %}
 
-{% block title %}{{ isAr ? 'استدعاء متطوع — جمعية الأمل' : 'Appeler un collecteur — Association Espoir' }}{% endblock %}
+{% block title %}{{ isAr ? 'استدعاء متطوع — جمعية الأمل' : 'Appeler un bénévole — Association Espoir' }}{% endblock %}
 
 {% block body %}
 <div class="max-w-lg mx-auto px-4 pt-5 pb-12">
@@ -13,10 +13,10 @@
 
     <div class="bg-white rounded-3xl shadow-sm border border-espoir p-5 sm:p-7">
         <h1 class="font-titre text-2xl sm:text-3xl text-espoir-fonce">
-            {{ isAr ? 'استدعاء متطوع للطاولة' : 'Appeler un collecteur' }}
+            {{ isAr ? 'الدفع على الطاولة أو طلب مساعدة' : 'Appeler un bénévole en salle' }}
         </h1>
         <p class="text-slate-600 text-sm mt-1">
-            {{ isAr ? 'سيصل إشعار فوري لأحد المتطوعين في القاعة للحضور إلى طاولتك.' : 'Un bénévole en salle reçoit l\'alerte immédiatement et passe à votre table.' }}
+            {{ isAr ? 'سيصل إشعار فوري لأحد المتطوعين في القاعة للحضور إلى طاولتك (للدفع الفوري أو للمساعدة).' : 'Un bénévole en salle reçoit l\'alerte immédiatement et passe à votre table (paiement immédiat ou besoin d\'aide).' }}
         </p>
 
         {% if succes %}
@@ -26,7 +26,7 @@
                 </div>
                 <p class="font-bold text-lg">{{ isAr ? 'تم إرسال النداء بنجاح!' : 'Alerte envoyée !' }}</p>
                 <p class="text-sm text-slate-700 mt-1">
-                    {{ isAr ? 'سيصل إليكم أحد المتطوعين بعد قليل.' : 'Un collecteur arrive à votre table dans quelques instants.' }}
+                    {{ isAr ? 'سيصل إليكم أحد المتطوعين بعد قليل.' : 'Un bénévole arrive à votre table dans quelques instants.' }}
                 </p>
                 <a href="{{ path('app_home') }}" class="mt-5 block w-full py-3.5 rounded-full bg-espoir-fonce text-white font-bold text-base">
                     {{ isAr ? 'العودة للرئيسية' : 'Retour à l\'accueil' }}
@@ -39,12 +39,13 @@
                 </div>
             {% endif %}
 
-            <form method="post" class="mt-6 space-y-5">
+            <form id="form-appel" method="post" class="mt-6 space-y-5">
                 <input type="hidden" name="_token" value="{{ csrf_token('appel_table') }}">
+                <input type="hidden" id="motif" name="motif" value="">
 
                 <div>
                     <label for="table" class="block text-sm font-bold text-slate-800 mb-1.5">
-                        {{ isAr ? 'رقم طاولتك *' : 'Numéro de votre table *' }}
+                        {{ isAr ? '1. رقم طاولتك *' : '1. Numéro de votre table *' }}
                     </label>
                     <input type="text" inputmode="numeric" id="table" name="table" required placeholder="10"
                            class="w-full px-4 py-4 rounded-2xl border border-slate-300 text-2xl font-black text-center focus:outline-none focus:ring-2 focus:ring-lime-600">
@@ -52,28 +53,62 @@
 
                 <div>
                     <label class="block text-sm font-bold text-slate-800 mb-2">
-                        {{ isAr ? 'وسيلة التبرع (اختياري)' : 'Moyen de don prévu (optionnel)' }}
+                        {{ isAr ? '2. سبب الاستدعاء / وسيلة الدفع *' : '2. Pourquoi appelez-vous un bénévole ? *' }}
                     </label>
-                    <div class="grid grid-cols-2 gap-2.5 mb-2.5">
-                        <button type="button" onclick="document.getElementById('note').value='Carte Bleue (TPE)'"
-                                class="py-3 rounded-2xl bg-espoir-doux text-espoir-fonce font-bold text-sm active:scale-95 transition">
-                            {{ isAr ? 'بطاقة بنكية' : 'Carte Bleue (TPE)' }}
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="choisirMotif('Carte Bleue (TPE)', this)"
+                                class="btn-motif py-4 px-3 rounded-2xl bg-espoir-doux text-espoir-fonce border-2 border-transparent font-bold text-sm active:scale-95 transition">
+                            {{ isAr ? 'بطاقة بنكية (TPE)' : 'Carte Bleue (TPE)' }}
                         </button>
-                        <button type="button" onclick="document.getElementById('note').value='Espèces'"
-                                class="py-3 rounded-2xl bg-espoir-doux text-espoir-fonce font-bold text-sm active:scale-95 transition">
+                        <button type="button" onclick="choisirMotif('Espèces', this)"
+                                class="btn-motif py-4 px-3 rounded-2xl bg-espoir-doux text-espoir-fonce border-2 border-transparent font-bold text-sm active:scale-95 transition">
                             {{ isAr ? 'نقداً (كاش)' : 'Espèces' }}
                         </button>
+                        <button type="button" onclick="choisirMotif('Chèque', this)"
+                                class="btn-motif py-4 px-3 rounded-2xl bg-espoir-doux text-espoir-fonce border-2 border-transparent font-bold text-sm active:scale-95 transition">
+                            {{ isAr ? 'شيك بنكي' : 'Chèque' }}
+                        </button>
+                        <button type="button" onclick="choisirMotif('Besoin d\'aide / Question', this)"
+                                class="btn-motif py-4 px-3 rounded-2xl bg-espoir-doux text-espoir-fonce border-2 border-transparent font-bold text-sm active:scale-95 transition">
+                            {{ isAr ? 'طلب مساعدة / استفسار' : 'Besoin d\'aide / Question' }}
+                        </button>
                     </div>
-                    <input type="text" id="note" name="note" placeholder="{{ isAr ? 'ملاحظة إضافية...' : 'Autre précision...' }}"
-                           class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                    <p id="erreur-motif" class="hidden mt-2 text-xs font-bold text-red-600">
+                        {{ isAr ? 'يرجى اختيار أحد الخيارات أعلاه.' : 'Merci de cliquer sur un motif ci-dessus.' }}
+                    </p>
                 </div>
 
                 <button type="submit"
                         class="w-full py-4 rounded-full bg-espoir-fonce text-white font-bold text-base shadow-lg active:scale-[0.98] transition">
-                    {{ isAr ? 'استدعاء متطوع الآن' : 'Appeler un collecteur maintenant' }}
+                    {{ isAr ? 'استدعاء متطوع الآن' : 'Appeler un bénévole maintenant' }}
                 </button>
             </form>
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    function choisirMotif(valeur, btn) {
+        document.getElementById('motif').value = valeur;
+        document.getElementById('erreur-motif').classList.add('hidden');
+        document.querySelectorAll('.btn-motif').forEach((b) => {
+            b.classList.remove('bg-espoir-fonce', 'text-white');
+            b.classList.add('bg-espoir-doux', 'text-espoir-fonce');
+        });
+        btn.classList.remove('bg-espoir-doux', 'text-espoir-fonce');
+        btn.classList.add('bg-espoir-fonce', 'text-white');
+    }
+
+    const formAppel = document.getElementById('form-appel');
+    if (formAppel) {
+        formAppel.addEventListener('submit', function (e) {
+            if (!document.getElementById('motif').value) {
+                e.preventDefault();
+                document.getElementById('erreur-motif').classList.remove('hidden');
+            }
+        });
+    }
+</script>
 {% endblock %}

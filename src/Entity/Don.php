@@ -16,7 +16,7 @@ class Don
     #[ORM\Column]
     private float $montant = 0.0;
 
-    // 'especes', 'cb', ou 'promesse'
+    // 'especes', 'cb', 'cheque', 'promesse', ou 'helloasso'
     #[ORM\Column(length: 20)]
     private string $type = 'especes';
 

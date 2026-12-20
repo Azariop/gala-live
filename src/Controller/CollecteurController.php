@@ -28,10 +28,10 @@ class CollecteurController extends AbstractController
         $user = $this->getUser();
         $cagnotte = $cagnotteRepo->findOneBy(['estActive' => true]);
 
-        // Les 5 derniers dons actifs saisis par ce collecteur (pour corriger/annuler une boulette)
         $mesDons = [];
         $totalEspeces = 0.0;
         $totalCb = 0.0;
+        $totalCheque = 0.0;
 
         if ($cagnotte) {
             $tousMesDons = $donRepo->findBy(
@@ -43,10 +43,14 @@ class CollecteurController extends AbstractController
                 if ($d->getStatut() === 'annule') {
                     continue;
                 }
-                if ($d->getType() === 'especes' && $d->getStatut() === 'encaisse') {
-                    $totalEspeces += $d->getMontant();
-                } elseif ($d->getType() === 'cb' && $d->getStatut() === 'encaisse') {
-                    $totalCb += $d->getMontant();
+                if ($d->getStatut() === 'encaisse') {
+                    if ($d->getType() === 'especes') {
+                        $totalEspeces += $d->getMontant();
+                    } elseif ($d->getType() === 'cb') {
+                        $totalCb += $d->getMontant();
+                    } elseif ($d->getType() === 'cheque') {
+                        $totalCheque += $d->getMontant();
+                    }
                 }
                 if (count($mesDons) < 5) {
                     $mesDons[] = $d;
@@ -54,7 +58,6 @@ class CollecteurController extends AbstractController
             }
         }
 
-        // Si le collecteur clique sur "Corriger" un don précédent, on pré-remplit le formulaire
         $donACorriger = null;
         $corrigerId = $request->query->getInt('corriger');
         if ($corrigerId > 0) {
@@ -64,12 +67,16 @@ class CollecteurController extends AbstractController
             }
         }
 
+        $prefill = $request->getSession()->remove('prefill_collecteur') ?? [];
+
         return $this->render('collecteur/index.html.twig', [
             'cagnotte' => $cagnotte,
             'mesDons' => $mesDons,
             'totalEspeces' => $totalEspeces,
             'totalCb' => $totalCb,
+            'totalCheque' => $totalCheque,
             'donACorriger' => $donACorriger,
+            'prefill' => $prefill,
             'tablePrefill' => $request->query->get('table', ''),
         ]);
     }
@@ -100,27 +107,21 @@ class CollecteurController extends AbstractController
         $prenom = trim((string) $request->request->get('prenom'));
         $email = trim((string) $request->request->get('email'));
         $telephone = trim((string) $request->request->get('telephone'));
-        $adresse = trim((string) $request->request->get('adresse'));
         $table = trim((string) $request->request->get('table'));
         $message = trim((string) $request->request->get('message'));
         $anonymeEcran = $request->request->get('anonyme_ecran') === '1';
         $corrigerId = (int) $request->request->get('corriger_id');
 
-        if (!in_array($type, ['especes', 'cb', 'promesse'], true)) {
+        if (!in_array($type, ['especes', 'cb', 'cheque', 'promesse'], true)) {
             $type = 'especes';
         }
 
-        if ($montant <= 0) {
-            $this->addFlash('error', 'Merci de saisir un montant supérieur à 0 €.');
+        if ($montant <= 0 || $table === '' || $nom === '' || $prenom === '' || ($telephone === '' && $email === '')) {
+            $request->getSession()->set('prefill_collecteur', $request->request->all());
+            $this->addFlash('error', 'Merci de remplir le montant, le numéro de table, le prénom, le nom et au moins un téléphone ou un e-mail.');
             return $this->redirectToRoute('app_collecteur');
         }
 
-        if ($type === 'promesse' && ($nom === '' || ($email === '' && $telephone === ''))) {
-            $this->addFlash('error', 'Pour une promesse de don, indique au minimum le nom + téléphone ou email.');
-            return $this->redirectToRoute('app_collecteur');
-        }
-
-        // Si c'est une correction : on annule l'ancien don (il disparaît immédiatement de la jauge)
         if ($corrigerId > 0) {
             $ancien = $donRepo->find($corrigerId);
             if ($ancien && $ancien->getStatut() !== 'annule' && ($ancien->getCollecteur() === $user || $this->isGranted('ROLE_ADMIN'))) {
@@ -135,12 +136,12 @@ class CollecteurController extends AbstractController
             ->setType($type)
             ->setStatut($type === 'promesse' ? 'en_attente' : 'encaisse')
             ->setEstAnonymeEcran($anonymeEcran)
-            ->setDonateurNom($nom !== '' ? $nom : null)
-            ->setDonateurPrenom($prenom !== '' ? $prenom : null)
+            ->setDonateurNom($nom)
+            ->setDonateurPrenom($prenom)
             ->setDonateurEmail($email !== '' ? $email : null)
             ->setDonateurTelephone($telephone !== '' ? $telephone : null)
-            ->setDonateurAdresse($adresse !== '' ? $adresse : null)
-            ->setNumeroTable($table !== '' ? $table : null)
+            ->setDonateurAdresse(null)
+            ->setNumeroTable($table)
             ->setMessage($message !== '' ? $message : null)
             ->setMessageValide(false);
 
@@ -200,6 +201,7 @@ class CollecteurController extends AbstractController
                     $maxIdEnAttente = $a->getId();
                 }
             }
+            $estAMoi = $a->getCollecteur()?->getId() === $user->getId();
             $liste[] = [
                 'id' => $a->getId(),
                 'table' => $a->getNumeroTable(),
@@ -208,7 +210,8 @@ class CollecteurController extends AbstractController
                 'prioritaire' => $a->isPrioritaire(),
                 'heure' => $a->getCreatedAt()->format('H:i'),
                 'collecteurNom' => $a->getCollecteur()?->getNom(),
-                'estAMoi' => $a->getCollecteur()?->getId() === $user->getId(),
+                'estAMoi' => $estAMoi,
+                'peutTerminer' => $estAMoi || $this->isGranted('ROLE_ADMIN'),
             ];
         }
 

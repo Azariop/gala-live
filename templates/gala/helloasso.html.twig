@@ -1,0 +1,118 @@
+{% extends 'base.html.twig' %}
+
+{% set lang = app.request.hasSession ? app.request.session.get('lang', 'fr') : 'fr' %}
+{% set isAr = lang == 'ar' %}
+{% set lienHelloAsso = cagnotte ? cagnotte.lienHelloAsso : 'https://www.helloasso.com/associations/association-espoir-saint-marcel-les-valence/collectes/travaux-de-mise-aux-normes-erp-etablissements-recevant-du-public' %}
+
+{% block title %}{{ isAr ? 'التبرع عبر HelloAsso — جمعية الأمل' : 'Don via HelloAsso — Association Espoir' }}{% endblock %}
+
+{% block body %}
+<div class="max-w-lg mx-auto px-4 pt-5 pb-16">
+    <a href="{{ path('app_home') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 mb-4">
+        {{ isAr ? '→ الرجوع للرئيسية' : '← Retour' }}
+    </a>
+
+    <div class="bg-white rounded-3xl shadow-sm border border-espoir p-5 sm:p-7 space-y-6">
+        <div>
+            <h1 class="font-titre text-2xl sm:text-3xl text-espoir-fonce">
+                {{ isAr ? 'التبرع عبر HelloAsso' : 'Faire un don via HelloAsso' }}
+            </h1>
+            <p class="text-slate-600 text-sm mt-1">
+                {{ isAr ? 'تبرع آمن وسري تماماً عبر الإنترنت.' : 'Paiement en ligne 100 % discret et sécurisé.' }}
+            </p>
+        </div>
+
+        {% if succes and donCree %}
+            <div class="p-6 rounded-2xl bg-espoir-doux border border-espoir text-espoir-fonce text-center space-y-2">
+                <div class="text-3xl font-black">{{ donCree.montant|number_format(0, ',', ' ') }} €</div>
+                <p class="font-bold text-lg">
+                    {{ isAr ? 'بارك الله فيكم، تمت إضافة المبلغ بشكل مجهول إلى العداد المباشر!' : 'Merci infiniment, votre montant a été ajouté au compteur en direct !' }}
+                </p>
+                <p class="text-xs sm:text-sm text-slate-700">
+                    {{ isAr ? 'هذا الإضافة سرية 100% ولا يظهر اسمكم على الشاشة.' : 'Cet ajout est 100 % anonyme sur l\'écran géant.' }}
+                </p>
+                <div class="grid grid-cols-2 gap-2.5 pt-4">
+                    <a href="{{ path('app_live') }}" class="py-3 text-center rounded-full bg-espoir-fonce text-white font-bold text-sm">
+                        {{ isAr ? 'العداد المباشر' : 'Voir le direct' }}
+                    </a>
+                    <a href="{{ path('app_home') }}" class="py-3 text-center rounded-full border border-slate-300 bg-white font-semibold text-sm text-slate-700">
+                        {{ isAr ? 'الرئيسية' : 'Accueil' }}
+                    </a>
+                </div>
+            </div>
+        {% else %}
+            <!-- Étape 1 : Lien HelloAsso -->
+            <div class="p-5 rounded-2xl bg-espoir-doux/70 border border-espoir space-y-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-espoir-fonce">
+                    {{ isAr ? 'الخطوة 1' : 'Étape 1' }}
+                </div>
+                <p class="text-sm text-slate-800 font-medium">
+                    {{ isAr ? 'اضغط على الزر أدناه لفتح صفحة التبرع الرسمية للجمعية على HelloAsso في نافذة جديدة.' : 'Cliquez sur le bouton ci-dessous pour régler votre don directement sur la page officielle HelloAsso (s\'ouvre dans un nouvel onglet).' }}
+                </p>
+                <a href="{{ lienHelloAsso }}" target="_blank" rel="noopener noreferrer"
+                   class="block w-full py-4 text-center rounded-full bg-espoir-fonce text-white font-bold text-base shadow active:scale-[0.98] transition">
+                    {{ isAr ? 'الذهاب إلى HelloAsso للتبرع ↗' : 'Payer sur HelloAsso ↗' }}
+                </a>
+            </div>
+
+            <!-- Étape 2 : Déclaration anonyme du montant pour le compteur live -->
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                        {{ isAr ? 'الخطوة 2 — اختياري وسري 100%' : 'Étape 2 — 100 % anonyme' }}
+                    </div>
+                    <h2 class="font-bold text-base text-slate-900 mt-1">
+                        {{ isAr ? 'هل أتممت تبرعك على HelloAsso؟' : 'Vous venez de valider votre don sur HelloAsso ?' }}
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                        {{ isAr ? 'لمساعدتنا في متابعة المحاسبة وإضافة تبرعك إلى العداد المباشر في القاعة، أدخل فقط المبلغ الذي تبرعت به (بدون اسم أو رقم هاتف).' : 'Afin de nous aider à mieux gérer la comptabilité et ajouter votre don au compteur en direct, indiquez simplement le montant donné sur HelloAsso (aucun nom ni numéro demandé).' }}
+                    </p>
+                </div>
+
+                {% if erreur %}
+                    <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+                        {{ erreur }}
+                    </div>
+                {% endif %}
+
+                <form method="post" class="space-y-4">
+                    <input type="hidden" name="_token" value="{{ csrf_token('helloasso_don') }}">
+
+                    <div class="grid grid-cols-3 gap-2">
+                        {% for m in [20, 50, 100, 200, 500, 1000] %}
+                            <button type="button" onclick="choisirMontantHa({{ m }}, this)"
+                                    class="btn-montant-ha py-2.5 rounded-xl bg-white border border-slate-300 text-espoir-fonce font-bold text-sm active:scale-95 transition">
+                                {{ m }} €
+                            </button>
+                        {% endfor %}
+                    </div>
+
+                    <input type="number" inputmode="numeric" step="1" min="1"
+                           id="montant-ha" name="montant" required
+                           placeholder="{{ isAr ? 'المبلغ الذي تبرعت به (€)' : 'Montant donné sur HelloAsso (€)' }}"
+                           class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 bg-white text-xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-lime-600">
+
+                    <button type="submit"
+                            class="w-full py-3.5 rounded-full bg-espoir-vert text-white font-bold text-base shadow active:scale-[0.98] transition">
+                        {{ isAr ? 'إضافة المبلغ للعداد المباشر' : 'Ajouter ce montant au compteur live' }}
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    function choisirMontantHa(valeur, btn) {
+        document.getElementById('montant-ha').value = valeur;
+        document.querySelectorAll('.btn-montant-ha').forEach((b) => {
+            b.classList.remove('bg-espoir-fonce', 'text-white', 'border-espoir-fonce');
+            b.classList.add('bg-white', 'text-espoir-fonce', 'border-slate-300');
+        });
+        btn.classList.remove('bg-white', 'text-espoir-fonce', 'border-slate-300');
+        btn.classList.add('bg-espoir-fonce', 'text-white', 'border-espoir-fonce');
+    }
+</script>
+{% endblock %}

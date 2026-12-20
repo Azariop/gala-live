@@ -23,33 +23,37 @@
             {% endif %}
         </p>
 
-        <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div class="mt-7 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
             <a href="{{ path('app_promesse') }}"
-               class="w-full sm:w-auto px-8 py-4 rounded-full bg-espoir-fonce text-white text-base sm:text-lg font-bold shadow transition active:scale-[0.98]">
+               class="w-full sm:w-auto px-7 py-4 rounded-full bg-espoir-fonce text-white text-base sm:text-lg font-bold shadow transition active:scale-[0.98]">
                 {{ isAr ? 'تقديم وعد بالتبرع' : 'Faire une promesse de don' }}
             </a>
             <a href="{{ path('app_appeler') }}"
-               class="w-full sm:w-auto px-8 py-4 rounded-full bg-white text-espoir-fonce text-base sm:text-lg font-bold shadow transition active:scale-[0.98]">
-                {{ isAr ? 'استدعاء متطوع للطاولة' : 'Appeler un collecteur à ma table' }}
+               class="w-full sm:w-auto px-7 py-4 rounded-full bg-white text-espoir-fonce text-base sm:text-lg font-bold shadow transition active:scale-[0.98]">
+                {{ isAr ? 'الدفع على طاولتي أو طلب مساعدة' : 'Payer à ma table / Besoin d\'aide' }}
+            </a>
+            <a href="{{ path('app_helloasso') }}"
+               class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-espoir-doux text-espoir-fonce text-base font-bold shadow transition active:scale-[0.98]">
+                {{ isAr ? 'التبرع السري عبر HelloAsso' : 'Don en ligne via HelloAsso' }}
             </a>
         </div>
     </div>
 </section>
 
 <section class="max-w-4xl mx-auto px-4 py-8">
-    <div class="grid sm:grid-cols-3 gap-4">
+    <div class="grid sm:grid-cols-2 gap-4">
         <a href="{{ path('app_promesse') }}"
            class="bg-white rounded-2xl p-5 border border-espoir shadow-sm hover:shadow transition flex flex-col justify-between">
             <div>
                 <h2 class="font-titre text-xl text-espoir-fonce mb-1.5">
-                    {{ isAr ? 'وعد بالتبرع' : 'Promesse de don' }}
+                    {{ isAr ? 'وعد بالتبرع' : 'Faire une promesse de don' }}
                 </h2>
                 <p class="text-slate-600 text-sm">
-                    {{ isAr ? 'سجّل وعدك بالتبرع من هاتفك مع إمكانية إخفاء اسمك على الشاشة الكبيرة.' : 'Enregistrez votre promesse depuis votre téléphone. Option anonyme sur l\'écran géant.' }}
+                    {{ isAr ? 'سجّل وعدك بالتبرع من هاتفك في ثوانٍ مع إمكانية إخفاء اسمك على الشاشة ونسخ رقم الحساب (RIB).' : 'Enregistrez votre promesse depuis votre téléphone (option anonyme sur l\'écran géant + copie du RIB).' }}
                 </p>
             </div>
             <span class="mt-4 inline-block text-sm font-bold text-espoir-fonce underline">
-                {{ isAr ? 'تبرع الآن ←' : 'Participer →' }}
+                {{ isAr ? 'تبرع الآن ←' : 'Faire une promesse →' }}
             </span>
         </a>
 
@@ -57,14 +61,29 @@
            class="bg-white rounded-2xl p-5 border border-espoir shadow-sm hover:shadow transition flex flex-col justify-between">
             <div>
                 <h2 class="font-titre text-xl text-espoir-fonce mb-1.5">
-                    {{ isAr ? 'استدعاء متطوع' : 'Appeler en salle' }}
+                    {{ isAr ? 'الدفع على الطاولة أو طلب مساعدة' : 'Appeler un bénévole à ma table' }}
                 </h2>
                 <p class="text-slate-600 text-sm">
-                    {{ isAr ? 'يأتي أحد المتطوعين مباشرة إلى طاولتك لاستلام تبرعك نقداً أو بالبطاقة البنكية.' : 'Un membre de l\'équipe vient directement à votre table (espèces ou carte bleue).' }}
+                    {{ isAr ? 'يأتي أحد المتطوعين فوراً إلى طاولتك للدفع (بطاقة بنكية، نقداً، شيك) أو لأي سؤال ومساعدة.' : 'Un bénévole vient immédiatement à votre table pour payer (carte bleue, espèces, chèque) ou pour toute question / aide.' }}
                 </p>
             </div>
             <span class="mt-4 inline-block text-sm font-bold text-espoir-fonce underline">
-                {{ isAr ? 'اطلب متطوعاً ←' : 'Appeler maintenant →' }}
+                {{ isAr ? 'استدعاء متطوع الآن ←' : 'Appeler maintenant →' }}
+            </span>
+        </a>
+
+        <a href="{{ path('app_helloasso') }}"
+           class="bg-white rounded-2xl p-5 border border-espoir shadow-sm hover:shadow transition flex flex-col justify-between">
+            <div>
+                <h2 class="font-titre text-xl text-espoir-fonce mb-1.5">
+                    {{ isAr ? 'التبرع عبر HelloAsso' : 'Faire un don via HelloAsso' }}
+                </h2>
+                <p class="text-slate-600 text-sm">
+                    {{ isAr ? 'تبرع مباشر وآمن وسري عبر الإنترنت، ثم أضف المبلغ بشكل مجهول إلى العداد المباشر.' : 'Paiement en ligne 100 % discret et sécurisé par carte, puis ajout anonyme de votre montant au compteur.' }}
+                </p>
+            </div>
+            <span class="mt-4 inline-block text-sm font-bold text-espoir-fonce underline">
+                {{ isAr ? 'التبرع عبر HelloAsso ←' : 'Donner via HelloAsso →' }}
             </span>
         </a>
 
@@ -72,10 +91,10 @@
            class="bg-white rounded-2xl p-5 border border-espoir shadow-sm hover:shadow transition flex flex-col justify-between">
             <div>
                 <h2 class="font-titre text-xl text-espoir-fonce mb-1.5">
-                    {{ isAr ? 'الشاشة المباشرة' : 'Jauge en direct' }}
+                    {{ isAr ? 'العداد المباشر' : 'Jauge en direct' }}
                 </h2>
                 <p class="text-slate-600 text-sm">
-                    {{ isAr ? 'تابع تقدم التبرعات والوعود بشكل مباشر لحظة بلحظة.' : 'Suivez l\'avancement de la collecte en temps réel dans la salle.' }}
+                    {{ isAr ? 'تابع تقدم التبرعات والوعود بشكل مباشر لحظة بلحظة في القاعة.' : 'Suivez l\'avancement de la collecte en temps réel dans la salle.' }}
                 </p>
             </div>
             <span class="mt-4 inline-block text-sm font-bold text-espoir-fonce underline">
