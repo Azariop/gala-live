@@ -1,0 +1,412 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Panel Admin — Gala Association Espoir{% endblock %}
+
+{% block body %}
+<div class="max-w-5xl mx-auto px-4 pt-5 pb-16 space-y-5">
+
+    <!-- En-tête + accès rapides -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Administration</div>
+            <h1 class="font-titre text-2xl sm:text-3xl text-espoir-fonce">
+                {{ cagnotteActive ? cagnotteActive.nom : 'Aucune cagnotte active' }}
+            </h1>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ path('app_live') }}" target="_blank"
+               class="px-4 py-2.5 rounded-full bg-espoir-doux text-espoir-fonce font-bold text-xs">
+                Ouvrir Écran Géant
+            </a>
+            <a href="{{ path('app_collecteur') }}"
+               class="px-4 py-2.5 rounded-full border border-slate-300 text-slate-700 font-bold text-xs">
+                Vue Collecteur
+            </a>
+            <a href="{{ path('app_admin_export_csv') }}"
+               class="px-4 py-2.5 rounded-full bg-espoir-fonce text-white font-bold text-xs">
+                Exporter CSV (RIB/CERFA)
+            </a>
+        </div>
+    </div>
+
+    <!-- Messages flash -->
+    {% for msg in app.flashes('success') %}
+        <div class="p-4 rounded-2xl bg-lime-50 border border-lime-300 text-espoir-fonce text-sm font-bold">{{ msg }}</div>
+    {% endfor %}
+    {% for msg in app.flashes('error') %}
+        <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold">{{ msg }}</div>
+    {% endfor %}
+
+    <!-- Résumé chiffres clés -->
+    <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center">
+            <div class="text-xs text-slate-500 font-semibold">Encaissé</div>
+            <div class="text-xl sm:text-2xl font-black text-espoir-fonce mt-1">{{ totalEncaisse|number_format(0, ',', ' ') }} €</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center">
+            <div class="text-xs text-slate-500 font-semibold">Promesses</div>
+            <div class="text-xl sm:text-2xl font-black text-blue-700 mt-1">{{ totalPromesses|number_format(0, ',', ' ') }} €</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center">
+            <div class="text-xs text-slate-500 font-semibold">Total Global</div>
+            <div class="text-xl sm:text-2xl font-black text-amber-600 mt-1">{{ (totalEncaisse + totalPromesses)|number_format(0, ',', ' ') }} €</div>
+        </div>
+    </div>
+
+    <!-- Barre d'onglets tactile -->
+    <div class="grid grid-cols-4 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+        <button type="button" onclick="ouvrirOnglet('pilotage', this)"
+                class="tab-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-espoir-fonce text-white transition">
+            Pilotage
+        </button>
+        <button type="button" onclick="ouvrirOnglet('dons', this)"
+                class="tab-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition relative">
+            Dons
+            {% if nbMessagesEnAttente > 0 %}
+                <span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px]">{{ nbMessagesEnAttente }}</span>
+            {% endif %}
+        </button>
+        <button type="button" onclick="ouvrirOnglet('caisses', this)"
+                class="tab-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+            Caisses
+        </button>
+        <button type="button" onclick="ouvrirOnglet('equipe', this)"
+                class="tab-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+            Équipe
+        </button>
+    </div>
+
+    <!-- ================= ONGLET 1 : PILOTAGE & CAGNOTTES ================= -->
+    <div id="panel-pilotage" class="tab-panel space-y-5">
+        {% if cagnotteActive %}
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="font-titre text-2xl text-espoir-fonce mb-4">Pilotage en direct (cagnotte active)</h2>
+            <form method="post" action="{{ path('app_admin_cagnotte_modifier', {id: cagnotteActive.id}) }}" class="space-y-4">
+                <input type="hidden" name="_token" value="{{ csrf_token('admin_cagnotte_modif_' ~ cagnotteActive.id) }}">
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nom de la cagnotte</label>
+                        <input type="text" name="nom" value="{{ cagnotteActive.nom }}" required
+                               class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Objectif (€)</label>
+                        <input type="number" inputmode="numeric" name="objectif" value="{{ cagnotteActive.objectif }}" required
+                               class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base font-bold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Message bandeau Écran Géant (ex : « Plus que 1 200 € avant minuit ! »)</label>
+                    <input type="text" name="message_bandeau" value="{{ cagnotteActive.messageBandeau }}"
+                           placeholder="Laisse vide pour ne pas afficher de bandeau"
+                           class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                </div>
+
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Style du graphique</label>
+                        <select name="style" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base bg-white">
+                            <option value="arc" {{ cagnotteActive.styleGraphique == 'arc' ? 'selected' : '' }}>Arc de cercle</option>
+                            <option value="anneau" {{ cagnotteActive.styleGraphique == 'anneau' ? 'selected' : '' }}>Anneau 360°</option>
+                            <option value="barre" {{ cagnotteActive.styleGraphique == 'barre' ? 'selected' : '' }}>Barre Cinéma</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">IBAN (bouton Copier)</label>
+                        <input type="text" name="iban" value="{{ cagnotteActive.iban }}" placeholder="FR76 ...."
+                               class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Alerte auto promesse ≥ (€)</label>
+                        <input type="number" inputmode="numeric" name="seuil_notif" value="{{ cagnotteActive.seuilNotificationGrosDon }}"
+                               class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base font-bold">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-4 pt-1">
+                    <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                        <input type="checkbox" name="afficher_top" value="1" class="w-5 h-5 accent-lime-700"
+                               {{ cagnotteActive.afficherTopDonateurs ? 'checked' : '' }}>
+                        Afficher le Top Donateurs
+                    </label>
+                    <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                        <input type="checkbox" name="afficher_cerfa" value="1" class="w-5 h-5 accent-lime-700"
+                               {{ cagnotteActive.afficherCerfa ? 'checked' : '' }}>
+                        Afficher le calcul CERFA (66 %)
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-espoir-fonce text-white font-bold text-sm">
+                    Enregistrer en direct
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- Liste des cagnottes + Création -->
+        <div class="grid md:grid-cols-2 gap-5">
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+                <h2 class="font-titre text-xl text-espoir-fonce mb-4">Toutes mes cagnottes</h2>
+                <ul class="space-y-3">
+                    {% for c in cagnottes %}
+                        <li class="p-3.5 rounded-2xl border {{ c.estActive ? 'border-lime-500 bg-lime-50' : 'border-slate-200 bg-slate-50' }} flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-espoir-fonce truncate">{{ c.nom }}</div>
+                                <div class="text-xs text-slate-500">Objectif {{ c.objectif|number_format(0, ',', ' ') }} € · {{ c.styleGraphique }}</div>
+                            </div>
+                            {% if c.estActive %}
+                                <span class="px-3 py-1 rounded-full bg-espoir-fonce text-white text-xs font-bold shrink-0">Active</span>
+                            {% else %}
+                                <form method="post" action="{{ path('app_admin_cagnotte_activer', {id: c.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_cagnotte_activer_' ~ c.id) }}">
+                                    <button type="submit" class="px-3 py-1.5 rounded-full bg-white border border-slate-300 text-xs font-bold hover:bg-slate-100">
+                                        Activer
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+                <h2 class="font-titre text-xl text-espoir-fonce mb-4">Créer une nouvelle cagnotte</h2>
+                <form method="post" action="{{ path('app_admin_cagnotte_creer') }}" class="space-y-3">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_cagnotte_creer') }}">
+                    <input type="text" name="nom" required placeholder="Nom (ex : Financement Salle de Prière)"
+                           class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                    <input type="text" name="description" placeholder="Sous-titre / Description"
+                           class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" inputmode="numeric" name="objectif" required placeholder="Objectif (€)" value="10000"
+                               class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base font-bold">
+                        <select name="style" class="w-full px-3 py-3 rounded-2xl border border-slate-300 text-base bg-white">
+                            <option value="arc">Arc de cercle</option>
+                            <option value="anneau">Anneau 360°</option>
+                            <option value="barre">Barre Cinéma</option>
+                        </select>
+                    </div>
+                    <input type="text" name="iban" placeholder="IBAN pour les virements (optionnel)"
+                           class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                    <div class="flex flex-wrap gap-3 text-sm">
+                        <label class="flex items-center gap-1.5"><input type="checkbox" name="afficher_top" value="1" checked class="w-4 h-4 accent-lime-700"> Top</label>
+                        <label class="flex items-center gap-1.5"><input type="checkbox" name="afficher_cerfa" value="1" checked class="w-4 h-4 accent-lime-700"> CERFA 66%</label>
+                        <label class="flex items-center gap-1.5"><input type="checkbox" name="activer" value="1" checked class="w-4 h-4 accent-lime-700"> Activer de suite</label>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-full bg-espoir-fonce text-white font-bold text-sm">
+                        Créer la cagnotte
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ONGLET 2 : DONS, PROMESSES & DOUAS ================= -->
+    <div id="panel-dons" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="filtrerDons('actifs')" class="px-3.5 py-2 rounded-full bg-espoir-fonce text-white text-xs font-bold">Actifs</button>
+            <button type="button" onclick="filtrerDons('promesses')" class="px-3.5 py-2 rounded-full bg-white border border-slate-300 text-xs font-bold">Promesses en attente</button>
+            <button type="button" onclick="filtrerDons('messages')" class="px-3.5 py-2 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Petits mots / Douas</button>
+            <button type="button" onclick="filtrerDons('annules')" class="px-3.5 py-2 rounded-full bg-white border border-slate-300 text-xs font-bold text-slate-500">Annulés</button>
+        </div>
+
+        <div class="space-y-3" id="liste-dons-admin">
+            {% for d in dons %}
+                <div class="don-item bg-white rounded-2xl border {{ d.statut == 'annule' ? 'border-slate-200 opacity-50' : 'border-slate-200' }} p-4 shadow-sm space-y-2.5"
+                     data-statut="{{ d.statut }}"
+                     data-message="{{ d.message ? '1' : '0' }}">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="font-black text-lg text-espoir-fonce">
+                                {{ d.montant|number_format(0, ',', ' ') }} €
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-full ml-1
+                                    {{ d.statut == 'encaisse' ? 'bg-lime-100 text-lime-900' : (d.statut == 'annule' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-800') }}">
+                                    {{ d.type }} · {{ d.statut }}
+                                </span>
+                            </div>
+                            <div class="text-sm font-semibold text-slate-800 mt-0.5">
+                                {{ d.donateurPrenom }} {{ d.donateurNom }}
+                                {% if d.estAnonymeEcran %}<span class="text-xs text-slate-500 font-normal">(anonyme écran)</span>{% endif %}
+                            </div>
+                            <div class="text-xs text-slate-500">
+                                {{ d.createdAt|date('d/m H:i') }}
+                                {% if d.numeroTable %}· Table {{ d.numeroTable }}{% endif %}
+                                {% if d.donateurTelephone %}· {{ d.donateurTelephone }}{% endif %}
+                                {% if d.donateurEmail %}· {{ d.donateurEmail }}{% endif %}
+                                {% if d.collecteur %}· Par {{ d.collecteur.nom }}{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if d.message %}
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-slate-800 flex items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] uppercase font-bold text-amber-800">Petit mot / Doua :</span>
+                                <p class="italic">« {{ d.message }} »</p>
+                            </div>
+                            {% if d.statut != 'annule' %}
+                                <form method="post" action="{{ path('app_admin_don_toggle_message', {id: d.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_don_' ~ d.id) }}">
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 {{ d.messageValide ? 'bg-lime-600 text-white' : 'bg-white border border-amber-400 text-amber-900' }}">
+                                        {{ d.messageValide ? 'Affiché ✓' : 'Afficher sur Live' }}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    {% if d.statut != 'annule' %}
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            {% if d.statut == 'en_attente' %}
+                                <form method="post" action="{{ path('app_admin_don_encaisser', {id: d.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_don_' ~ d.id) }}">
+                                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-lime-600 text-white text-xs font-bold">
+                                        Marquer encaissé ✓
+                                    </button>
+                                </form>
+                            {% endif %}
+                            <form method="post" action="{{ path('app_admin_don_annuler', {id: d.id}) }}"
+                                  onsubmit="return confirm('Annuler ce don de {{ d.montant }} € ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('admin_don_' ~ d.id) }}">
+                                <button type="submit" class="px-3.5 py-2 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold">
+                                    Annuler (boulette)
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="text-sm text-slate-500 text-center py-8 bg-white rounded-2xl border border-slate-200">Aucun don pour cette cagnotte.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ================= ONGLET 3 : CAISSES PAR COLLECTEUR ================= -->
+    <div id="panel-caisses" class="tab-panel hidden">
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="font-titre text-2xl text-espoir-fonce mb-4">Caisse par collecteur (fin de soirée)</h2>
+            {% if caisses is empty %}
+                <p class="text-sm text-slate-500">Aucun encaissement en salle pour l'instant.</p>
+            {% else %}
+                <div class="space-y-3">
+                    {% for c in caisses %}
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <div class="font-bold text-lg text-espoir-fonce">{{ c.nom }}</div>
+                                <div class="text-xs text-slate-500">@{{ c.username }} · {{ c.nb }} encaissement(s)</div>
+                            </div>
+                            <div class="flex flex-wrap gap-2 text-sm">
+                                <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-semibold">
+                                    Espèces : <strong>{{ c.especes|number_format(0, ',', ' ') }} €</strong>
+                                </span>
+                                <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-semibold">
+                                    CB : <strong>{{ c.cb|number_format(0, ',', ' ') }} €</strong>
+                                </span>
+                                <span class="px-3 py-1.5 rounded-xl bg-espoir-doux text-espoir-fonce font-black">
+                                    Total : {{ c.total|number_format(0, ',', ' ') }} €
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ================= ONGLET 4 : ÉQUIPE (CRÉER COLLECTEURS) ================= -->
+    <div id="panel-equipe" class="tab-panel hidden grid md:grid-cols-2 gap-5">
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="font-titre text-xl text-espoir-fonce mb-4">Ajouter un collecteur ou admin</h2>
+            <form method="post" action="{{ path('app_admin_user_creer') }}" class="space-y-3.5">
+                <input type="hidden" name="_token" value="{{ csrf_token('admin_user_creer') }}">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Prénom / Nom affiché en salle *</label>
+                    <input type="text" name="nom" required placeholder="ex : Karim (Table 1-10)"
+                           class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Identifiant de connexion *</label>
+                    <input type="text" name="username" required placeholder="ex : karim"
+                           class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Mot de passe *</label>
+                    <input type="text" name="password" required placeholder="Mot de passe simple pour la soirée"
+                           class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Rôle</label>
+                    <select name="role" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base bg-white">
+                        <option value="ROLE_COLLECTEUR">Collecteur (alertes + encaissement salle)</option>
+                        <option value="ROLE_ADMIN">Admin (accès complet)</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-full bg-espoir-fonce text-white font-bold text-sm">
+                    Créer le compte
+                </button>
+            </form>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="font-titre text-xl text-espoir-fonce mb-4">Comptes enregistrés ({{ utilisateurs|length }})</h2>
+            <ul class="space-y-2.5">
+                {% for u in utilisateurs %}
+                    <li class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-espoir-fonce">{{ u.nom }}</div>
+                            <div class="text-xs text-slate-500">
+                                Identifiant : <strong>{{ u.username }}</strong> ·
+                                {{ 'ROLE_ADMIN' in u.roles ? 'Admin' : 'Collecteur' }}
+                            </div>
+                        </div>
+                        {% if u != app.user %}
+                            <form method="post" action="{{ path('app_admin_user_supprimer', {id: u.id}) }}"
+                                  onsubmit="return confirm('Supprimer le compte {{ u.nom }} ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('admin_user_del_' ~ u.id) }}">
+                                <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold">
+                                    Supprimer
+                                </button>
+                            </form>
+                        {% else %}
+                            <span class="text-xs font-bold text-lime-800">Toi</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    function ouvrirOnglet(nom, btn) {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('panel-' + nom).classList.remove('hidden');
+
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.classList.remove('bg-espoir-fonce', 'text-white');
+            b.classList.add('text-slate-600');
+        });
+        btn.classList.add('bg-espoir-fonce', 'text-white');
+        btn.classList.remove('text-slate-600');
+    }
+
+    function filtrerDons(filtre) {
+        document.querySelectorAll('.don-item').forEach((el) => {
+            const statut = el.dataset.statut;
+            const hasMsg = el.dataset.message === '1';
+            let afficher = true;
+            if (filtre === 'actifs') afficher = statut !== 'annule';
+            if (filtre === 'promesses') afficher = statut === 'en_attente';
+            if (filtre === 'messages') afficher = statut !== 'annule' && hasMsg;
+            if (filtre === 'annules') afficher = statut === 'annule';
+            el.classList.toggle('hidden', !afficher);
+        });
+    }
+
+    filtrerDons('actifs');
+</script>
+{% endblock %}

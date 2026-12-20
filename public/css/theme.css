@@ -1,0 +1,44 @@
+/* =========================================================
+   THÈME ASSOCIATION ESPOIR — Saint-Marcel-lès-Valence
+   Palette sobre & authentique (facile à ajuster ici)
+   ========================================================= */
+:root {
+    --espoir-vert-bandeau: #9bc362;
+    --espoir-vert-doux: #edf3e4;
+    --espoir-vert-fonce: #1d2712;
+    --espoir-vert-hover: #2c3b1c;
+    --espoir-or: #c99728;
+    --espoir-bleu-promesse: #2563eb;
+    --espoir-fond: #f6f7f2;
+    --espoir-carte: #ffffff;
+    --espoir-bordure: #dfe4d7;
+    --espoir-texte: #1f2419;
+}
+
+body {
+    background-color: var(--espoir-fond);
+    color: var(--espoir-texte);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Police arabe ultra lisible pour les anciens */
+html[lang="ar"] body {
+    font-family: 'Cairo', system-ui, sans-serif;
+    font-size: 17px;
+}
+
+.font-titre {
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+html[lang="ar"] .font-titre {
+    font-family: 'Cairo', system-ui, sans-serif;
+    font-weight: 800;
+}
+
+.bg-espoir-vert { background-color: var(--espoir-vert-bandeau); }
+.bg-espoir-doux { background-color: var(--espoir-vert-doux); }
+.bg-espoir-fonce { background-color: var(--espoir-vert-fonce); }
+.bg-espoir-fonce:hover { background-color: var(--espoir-vert-hover); }
+.text-espoir-fonce { color: var(--espoir-vert-fonce); }
+.border-espoir { border-color: var(--espoir-bordure); }

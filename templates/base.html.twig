@@ -1,0 +1,77 @@
+{% set lang = app.request.hasSession ? app.request.session.get('lang', 'fr') : 'fr' %}
+{% set isAr = lang == 'ar' %}
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ isAr ? 'rtl' : 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ isAr ? 'حفل جمعية الأمل' : 'Gala — Association Espoir' }}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/theme.css">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body class="min-h-screen antialiased">
+    {% block navbar %}
+    <header class="bg-espoir-vert py-3 px-3 sm:px-4">
+        <nav class="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+            <a href="{{ path('app_home') }}" class="flex items-center gap-2.5 min-w-0">
+                <span class="font-titre text-xl sm:text-2xl font-bold tracking-wide text-espoir-fonce">
+                    {{ isAr ? 'جمعية الأمل' : 'ESPOIR' }}
+                </span>
+                <span class="hidden sm:inline text-xs uppercase tracking-wider text-slate-500 border-s ps-2.5">
+                    {{ isAr ? 'سان مارسيل لي فالنس' : 'Saint-Marcel-lès-Valence' }}
+                </span>
+            </a>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Bouton de langue FR / العربية -->
+                {% if isAr %}
+                    <a href="{{ path('app_langue', {lang: 'fr'}) }}"
+                       class="px-3 py-1.5 rounded-full border border-slate-300 text-espoir-fonce text-xs font-bold hover:bg-slate-100">
+                        FR
+                    </a>
+                {% else %}
+                    <a href="{{ path('app_langue', {lang: 'ar'}) }}"
+                       class="px-3 py-1.5 rounded-full border border-slate-300 text-espoir-fonce text-sm font-bold hover:bg-slate-100"
+                       style="font-family: 'Cairo', sans-serif;">
+                        العربية
+                    </a>
+                {% endif %}
+
+                {% if app.user %}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('app_admin') }}"
+                           class="px-3.5 py-2 rounded-full bg-espoir-doux text-espoir-fonce text-xs sm:text-sm font-bold">
+                            Admin
+                        </a>
+                    {% else %}
+                        <a href="{{ path('app_collecteur') }}"
+                           class="px-3.5 py-2 rounded-full bg-espoir-doux text-espoir-fonce text-xs sm:text-sm font-bold">
+                            Collecteur
+                        </a>
+                    {% endif %}
+                    <a href="{{ path('app_logout') }}"
+                       class="px-3 py-2 rounded-full border border-slate-300 text-slate-700 text-xs sm:text-sm font-medium">
+                        {{ isAr ? 'خروج' : 'Quitter' }}
+                    </a>
+                {% else %}
+                    <a href="{{ path('app_login') }}"
+                       class="px-4 py-2 rounded-full bg-espoir-fonce text-white text-xs sm:text-sm font-semibold">
+                        {{ isAr ? 'دخول الإدارة' : 'Se connecter' }}
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    {% endblock %}
+
+    <main>
+        {% block body %}{% endblock %}
+    </main>
+
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

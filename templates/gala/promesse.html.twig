@@ -1,0 +1,231 @@
+{% extends 'base.html.twig' %}
+
+{% set lang = app.request.hasSession ? app.request.session.get('lang', 'fr') : 'fr' %}
+{% set isAr = lang == 'ar' %}
+
+{% block title %}{{ isAr ? 'وعد بالتبرع — جمعية الأمل' : 'Promesse de don — Association Espoir' }}{% endblock %}
+
+{% block body %}
+<div class="max-w-lg mx-auto px-4 pt-5 pb-28">
+    <a href="{{ path('app_home') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 mb-4">
+        {{ isAr ? '→ الرجوع للرئيسية' : '← Retour' }}
+    </a>
+
+    {% for msg in app.flashes('info') %}
+        <div class="mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold">
+            {{ msg }}
+        </div>
+    {% endfor %}
+
+    <div class="bg-white rounded-3xl shadow-sm border border-espoir p-5 sm:p-7">
+        <h1 class="font-titre text-2xl sm:text-3xl text-espoir-fonce">
+            {{ isAr ? 'تقديم وعد بالتبرع' : 'Faire une promesse de don' }}
+        </h1>
+        <p class="text-slate-500 text-sm mt-1">
+            {{ cagnotte ? cagnotte.nom : (isAr ? 'لا توجد حملة نشطة حالياً' : 'Aucune cagnotte active') }}
+        </p>
+
+        {% if succes and donCree %}
+            <div class="mt-6 space-y-4">
+                <div class="p-5 rounded-2xl bg-espoir-doux border border-espoir text-espoir-fonce text-center">
+                    <div class="text-3xl font-black">{{ donCree.montant|number_format(0, ',', ' ') }} €</div>
+                    <p class="font-bold text-lg mt-1">
+                        {{ isAr ? 'بارك الله فيكم، تم تسجيل وعدكم بالتبرع!' : 'Merci infiniment, votre promesse est enregistrée !' }}
+                    </p>
+                    <p class="text-sm mt-1 text-slate-700">
+                        {{ isAr ? 'تمت إضافتها مباشرة إلى الشاشة الكبيرة.' : 'Elle vient d\'être ajoutée à la jauge en direct.' }}
+                    </p>
+                </div>
+
+                {# Bouton Copier l'IBAN si renseigné dans l'Admin #}
+                {% if cagnotte and cagnotte.iban %}
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-center">
+                        <div class="text-xs font-bold uppercase text-slate-500">
+                            {{ isAr ? 'للتحويل البنكي المباشر (IBAN)' : 'Faire le virement maintenant (IBAN)' }}
+                        </div>
+                        <div id="texte-iban" class="font-mono text-sm sm:text-base font-bold text-slate-900 break-all select-all" dir="ltr">
+                            {{ cagnotte.iban }}
+                        </div>
+                        <button type="button" onclick="copierIban(this)"
+                                class="w-full py-3 rounded-xl bg-espoir-fonce text-white font-bold text-sm active:scale-95 transition">
+                            {{ isAr ? 'نسخ رقم الحساب (IBAN)' : 'Copier l\'IBAN' }}
+                        </button>
+                    </div>
+                {% endif %}
+
+                {# Bouton droit à l'erreur (2 minutes) #}
+                <form method="post" action="{{ path('app_promesse_corriger') }}" class="text-center">
+                    <input type="hidden" name="_token" value="{{ csrf_token('corriger_promesse_invite') }}">
+                    <button type="submit"
+                            class="w-full py-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 font-bold text-sm">
+                        {{ isAr ? 'خطأ في المبلغ؟ تعديل الوعد (متاح لمدة دقيقتين)' : 'Erreur de saisie ? Modifier ma promesse (2 min)' }}
+                    </button>
+                </form>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                    <a href="{{ path('app_live') }}" class="py-3 text-center rounded-full bg-espoir-doux text-espoir-fonce font-bold text-sm">
+                        {{ isAr ? 'الشاشة المباشرة' : 'Voir le direct' }}
+                    </a>
+                    <a href="{{ path('app_home') }}" class="py-3 text-center rounded-full border border-slate-300 font-semibold text-sm text-slate-700">
+                        {{ isAr ? 'الرئيسية' : 'Accueil' }}
+                    </a>
+                </div>
+            </div>
+        {% else %}
+            {% if erreur %}
+                <div class="mt-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+                    {{ erreur }}
+                </div>
+            {% endif %}
+
+            <form id="form-promesse" method="post" class="mt-5 space-y-5">
+                <input type="hidden" name="_token" value="{{ csrf_token('promesse_don') }}">
+
+                <!-- Montant -->
+                <div>
+                    <label for="montant" class="block text-sm font-bold text-slate-800 mb-2">
+                        {{ isAr ? 'مبلغ التبرع (€) *' : 'Montant (€) *' }}
+                    </label>
+                    <div class="grid grid-cols-3 gap-2 mb-3">
+                        {% for m in [20, 50, 100, 200, 500, 1000] %}
+                            <button type="button" onclick="choisirMontant({{ m }}, this)"
+                                    class="btn-montant py-3 rounded-2xl bg-espoir-doux text-espoir-fonce font-bold text-base active:scale-95 transition">
+                                {{ m }} €
+                            </button>
+                        {% endfor %}
+                    </div>
+                    <input type="number" inputmode="numeric" step="1" min="1"
+                           id="montant" name="montant" required
+                           value="{{ prefill.montant ?? '' }}"
+                           oninput="majCerfa()"
+                           placeholder="{{ isAr ? 'أدخل مبلغاً آخر باليورو' : 'Autre montant en €' }}"
+                           class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-xl font-bold text-center focus:outline-none focus:ring-2 focus:ring-lime-600">
+
+                    {# Calculateur automatique CERFA 66% si activé par l'Admin #}
+                    {% if cagnotte and cagnotte.afficherCerfa %}
+                        <div id="info-cerfa" class="hidden mt-2.5 p-3 rounded-xl bg-espoir-doux text-espoir-fonce text-xs sm:text-sm text-center font-medium"></div>
+                    {% endif %}
+                </div>
+
+                <!-- Coordonnées -->
+                <div class="space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'الاسم الشخصي *' : 'Prénom *' }}</label>
+                            <input type="text" name="prenom" required value="{{ prefill.prenom ?? '' }}"
+                                   class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'اللقب / اسم العائلة *' : 'Nom *' }}</label>
+                            <input type="text" name="nom" required value="{{ prefill.nom ?? '' }}"
+                                   class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'رقم الهاتف *' : 'Téléphone *' }}</label>
+                        <input type="tel" inputmode="tel" name="telephone" required value="{{ prefill.telephone ?? '' }}" placeholder="06 00 00 00 00"
+                               class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'البريد الإلكتروني (لإرسال الوصل و RIB) *' : 'Email (pour RIB / CERFA) *' }}</label>
+                        <input type="email" inputmode="email" name="email" required value="{{ prefill.email ?? '' }}" placeholder="nom@exemple.fr"
+                               class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'العنوان (اختياري)' : 'Adresse (CERFA)' }}</label>
+                            <input type="text" name="adresse" value="{{ prefill.adresse ?? '' }}" placeholder="{{ isAr ? 'اختياري' : 'Optionnel' }}"
+                                   class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">{{ isAr ? 'رقم الطاولة' : 'Table' }}</label>
+                            <input type="text" inputmode="numeric" name="table" value="{{ prefill.table ?? '' }}" placeholder="N°"
+                                   class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base text-center font-bold">
+                        </div>
+                    </div>
+
+                    <!-- Petit mot / Doua facultatif -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">
+                            {{ isAr ? 'كلمة طيبة أو دعاء (اختياري — يُعرض على الشاشة بعد المراجعة)' : 'Petit mot / Intention / Doua (optionnel)' }}
+                        </label>
+                        <textarea name="message" rows="2" maxlength="220"
+                                  placeholder="{{ isAr ? 'مثال: اللهم ارحم والدي واجعله صدقة جارية...' : 'Ex : Une prière pour un proche disparu...' }}"
+                                  class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base">{{ prefill.message ?? '' }}</textarea>
+                    </div>
+                </div>
+
+                <!-- Anonyme écran -->
+                <label class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" name="anonyme_ecran" value="1" class="mt-0.5 w-5 h-5 accent-lime-800 shrink-0"
+                           {{ (prefill.anonyme_ecran ?? '') == '1' ? 'checked' : '' }}>
+                    <span class="text-sm text-slate-700 leading-snug">
+                        <strong>{{ isAr ? 'إخفاء اسمي على الشاشة الكبيرة' : 'Rester anonyme sur l\'écran géant' }}</strong><br>
+                        <span class="text-xs text-slate-500">
+                            {{ isAr ? 'تبقى معلوماتك سرية لدى الجمعية فقط لإرسال رقم الحساب والوصل.' : 'Vos coordonnées restent confidentielles (uniquement pour le RIB et le CERFA).' }}
+                        </span>
+                    </span>
+                </label>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if not succes %}
+<div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 p-4 z-40">
+    <div class="max-w-lg mx-auto">
+        <button type="submit" form="form-promesse"
+                class="w-full py-4 rounded-full bg-espoir-fonce text-white font-bold text-base shadow-lg active:scale-[0.98] transition">
+            {{ isAr ? 'تأكيد وعد التبرع' : 'Valider ma promesse de don' }}
+        </button>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    const isAr = {{ isAr ? 'true' : 'false' }};
+
+    function choisirMontant(valeur, btn) {
+        document.getElementById('montant').value = valeur;
+        document.querySelectorAll('.btn-montant').forEach((b) => {
+            b.classList.remove('bg-espoir-fonce', 'text-white');
+            b.classList.add('bg-espoir-doux', 'text-espoir-fonce');
+        });
+        btn.classList.remove('bg-espoir-doux', 'text-espoir-fonce');
+        btn.classList.add('bg-espoir-fonce', 'text-white');
+        majCerfa();
+    }
+
+    function majCerfa() {
+        const box = document.getElementById('info-cerfa');
+        if (!box) return;
+        const val = parseFloat(document.getElementById('montant').value);
+        if (!val || val <= 0) {
+            box.classList.add('hidden');
+            return;
+        }
+        const coutReel = Math.round(val * 0.34);
+        box.classList.remove('hidden');
+        box.innerHTML = isAr
+            ? `بعد التخفيض الضريبي (66% - CERFA)، تكلفتك الحقيقية هي <strong>${coutReel} €</strong> فقط.`
+            : `Après déduction fiscale (66 % CERFA), ce don ne vous revient qu'à <strong>${coutReel} €</strong>.`;
+    }
+
+    function copierIban(btn) {
+        const iban = document.getElementById('texte-iban').textContent.trim();
+        navigator.clipboard.writeText(iban).then(() => {
+            btn.textContent = isAr ? 'تم النسخ ✓' : 'IBAN copié ✓';
+            setTimeout(() => {
+                btn.textContent = isAr ? 'نسخ رقم الحساب (IBAN)' : 'Copier l\'IBAN';
+            }, 2500);
+        });
+    }
+
+    majCerfa();
+</script>
+{% endblock %}

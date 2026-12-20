@@ -1,0 +1,344 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace Collecteur — Association Espoir{% endblock %}
+
+{% block body %}
+<div class="max-w-lg mx-auto px-4 pt-4 pb-24 space-y-5">
+
+    <!-- En-tête Collecteur + Activation du son -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3">
+        <div>
+            <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Collecteur en salle</div>
+            <div class="font-bold text-lg text-espoir-fonce">{{ app.user.nom }}</div>
+            <div class="text-xs text-slate-600 mt-0.5">
+                Ma caisse : <strong>{{ totalEspeces|number_format(0, ',', ' ') }} €</strong> Esp. ·
+                <strong>{{ totalCb|number_format(0, ',', ' ') }} €</strong> CB
+            </div>
+        </div>
+        <button id="btn-son" type="button" onclick="activerNotifications()"
+                class="px-3.5 py-2.5 rounded-2xl bg-amber-100 text-amber-900 font-bold text-xs text-center active:scale-95 transition">
+            Activer<br>le bip
+        </button>
+    </div>
+
+    <!-- Messages flash -->
+    {% for msg in app.flashes('success') %}
+        <div class="p-4 rounded-2xl bg-lime-50 border border-lime-300 text-espoir-fonce text-sm font-bold">
+            {{ msg }}
+        </div>
+    {% endfor %}
+    {% for msg in app.flashes('error') %}
+        <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold">
+            {{ msg }}
+        </div>
+    {% endfor %}
+
+    <!-- ZONE ALERTES EN TEMPS RÉEL (Tables + Gros dons >= 1000 €) -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="font-titre text-xl text-espoir-fonce flex items-center gap-2">
+                Alertes en salle
+                <span id="badge-alertes" class="hidden px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-sans font-bold animate-pulse">0</span>
+            </h2>
+            <span class="text-xs text-slate-400">Sync 2s</span>
+        </div>
+
+        <div id="liste-alertes" class="space-y-3">
+            <p class="text-sm text-slate-500 text-center py-3">Aucune table n'appelle pour le moment.</p>
+        </div>
+    </section>
+
+    <!-- FORMULAIRE D'ENCAISSEMENT RAPIDE (OU CORRECTION) -->
+    <section id="bloc-encaisser" class="bg-white rounded-3xl border {{ donACorriger ? 'border-amber-400 ring-2 ring-amber-200' : 'border-slate-200' }} p-5 shadow-sm">
+        {% if donACorriger %}
+            <div class="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-sm flex items-center justify-between gap-2">
+                <span><strong>Correction du don de {{ donACorriger.montant }} €</strong> (l'ancien sera annulé).</span>
+                <a href="{{ path('app_collecteur') }}" class="underline font-bold text-xs shrink-0">Annuler</a>
+            </div>
+        {% endif %}
+
+        <h2 class="font-titre text-2xl text-espoir-fonce mb-4">
+            {{ donACorriger ? 'Corriger le don' : 'Enregistrer un don' }}
+        </h2>
+
+        <form method="post" action="{{ path('app_collecteur_encaisser') }}" class="space-y-4" onsubmit="this.querySelector('button[type=submit]').disabled=true;">
+            <input type="hidden" name="_token" value="{{ csrf_token('collecteur_don') }}">
+            <input type="hidden" name="corriger_id" value="{{ donACorriger ? donACorriger.id : 0 }}">
+
+            <!-- Type de don : Espèces / CB / Promesse -->
+            <div class="grid grid-cols-3 gap-2">
+                {% set typeActuel = donACorriger ? donACorriger.type : 'especes' %}
+                {% for code, label in {'especes': 'Espèces', 'cb': 'Carte Bleue', 'promesse': 'Promesse'} %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="type" value="{{ code }}" class="peer hidden"
+                               {{ typeActuel == code ? 'checked' : '' }} onchange="majChampsType()">
+                        <div class="py-3 text-center rounded-2xl border border-slate-300 text-sm font-bold text-slate-700 peer-checked:bg-espoir-fonce peer-checked:text-white peer-checked:border-transparent transition">
+                            {{ label }}
+                        </div>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <!-- Montant tactile -->
+            <div>
+                <label class="block text-sm font-bold text-slate-800 mb-2">Montant (€) *</label>
+                <div class="grid grid-cols-4 gap-2 mb-2.5">
+                    {% for m in [20, 50, 100, 500] %}
+                        <button type="button" onclick="document.getElementById('col-montant').value={{ m }}"
+                                class="py-2.5 rounded-xl bg-espoir-doux text-espoir-fonce font-bold text-sm active:scale-95">
+                            {{ m }} €
+                        </button>
+                    {% endfor %}
+                </div>
+                <input type="number" inputmode="numeric" step="1" min="1" required
+                       id="col-montant" name="montant"
+                       value="{{ donACorriger ? donACorriger.montant : '' }}"
+                       placeholder="Montant en €"
+                       class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-2xl font-black text-center focus:outline-none focus:ring-2 focus:ring-lime-500">
+            </div>
+
+            <!-- Table + Anonyme écran -->
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">N° Table</label>
+                    <input type="text" inputmode="numeric" id="col-table" name="table"
+                           value="{{ donACorriger ? donACorriger.numeroTable : tablePrefill }}"
+                           placeholder="ex: 10"
+                           class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-base font-bold text-center">
+                </div>
+                <label class="flex items-center justify-center gap-2 px-3 py-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer mt-5">
+                    <input type="checkbox" name="anonyme_ecran" value="1" class="w-5 h-5 accent-lime-700"
+                           {{ donACorriger and donACorriger.estAnonymeEcran ? 'checked' : '' }}>
+                    <span class="text-xs font-bold text-slate-700">Anonyme écran</span>
+                </label>
+            </div>
+
+            <!-- Coordonnées donateur (obligatoires si Promesse, optionnelles pour CERFA sinon) -->
+            <div id="bloc-coords" class="space-y-3 pt-2 border-t border-slate-100">
+                <p id="info-coords" class="text-xs text-slate-500">
+                    Optionnel en Espèces/CB (utile si le donateur veut un reçu CERFA).
+                </p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" name="prenom" placeholder="Prénom" value="{{ donACorriger ? donACorriger.donateurPrenom : '' }}"
+                           class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-base">
+                    <input type="text" id="col-nom" name="nom" placeholder="Nom" value="{{ donACorriger ? donACorriger.donateurNom : '' }}"
+                           class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-base">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="tel" inputmode="tel" name="telephone" placeholder="Téléphone" value="{{ donACorriger ? donACorriger.donateurTelephone : '' }}"
+                           class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-base">
+                    <input type="email" inputmode="email" name="email" placeholder="Email (RIB/CERFA)" value="{{ donACorriger ? donACorriger.donateurEmail : '' }}"
+                           class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-base">
+                </div>
+                <input type="text" name="adresse" placeholder="Adresse postale (CERFA)" value="{{ donACorriger ? donACorriger.donateurAdresse : '' }}"
+                       class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-base">
+                <input type="text" name="message" placeholder="Petit mot / Doua (optionnel)" value="{{ donACorriger ? donACorriger.message : '' }}"
+                       class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-base">
+            </div>
+
+            <button type="submit"
+                    class="w-full py-4 rounded-full bg-espoir-fonce text-white font-bold text-base shadow-lg active:scale-[0.98] transition">
+                {{ donACorriger ? 'Enregistrer la correction' : 'Valider ce don' }}
+            </button>
+        </form>
+    </section>
+
+    <!-- MES DERNIERS DONS (POUR CORRIGER UNE BOULETTE EN 1 CLIC) -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm">
+        <h2 class="font-titre text-xl text-espoir-fonce mb-3">Mes derniers dons saisis</h2>
+        {% if mesDons is empty %}
+            <p class="text-sm text-slate-500">Aucun don saisi pour l'instant.</p>
+        {% else %}
+            <ul class="space-y-2.5">
+                {% for d in mesDons %}
+                    <li class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-base text-espoir-fonce">
+                                {{ d.montant|number_format(0, ',', ' ') }} €
+                                <span class="text-xs font-semibold uppercase px-2 py-0.5 rounded-full bg-white border border-slate-300 ml-1">
+                                    {{ d.type }}
+                                </span>
+                            </div>
+                            <div class="text-xs text-slate-500 truncate">
+                                {{ d.createdAt|date('H:i') }}
+                                {% if d.numeroTable %}· Table {{ d.numeroTable }}{% endif %}
+                                {% if d.donateurNom %}· {{ d.donateurPrenom }} {{ d.donateurNom }}{% endif %}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <a href="{{ path('app_collecteur', {corriger: d.id}) }}#bloc-encaisser"
+                               class="px-3 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">
+                                Corriger
+                            </a>
+                            <form method="post" action="{{ path('app_collecteur_annuler', {id: d.id}) }}"
+                                  onsubmit="return confirm('Annuler ce don de {{ d.montant }} € ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('annuler_don_' ~ d.id) }}">
+                                <button type="submit" class="px-2.5 py-2 rounded-xl bg-red-100 text-red-700 text-xs font-bold">
+                                    ✕
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    let sonActif = false;
+    let dernierMaxId = null;
+
+    function activerNotifications() {
+        sonActif = true;
+        jouerBip();
+        const btn = document.getElementById('btn-son');
+        btn.textContent = 'Bip actif';
+        btn.classList.remove('bg-amber-100', 'text-amber-900');
+        btn.classList.add('bg-lime-100', 'text-lime-900');
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+    }
+
+    function jouerBip() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.frequency.setValueAtTime(1100, ctx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.25, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.35);
+        } catch (e) {}
+        if (navigator.vibrate) {
+            navigator.vibrate([200, 100, 200]);
+        }
+    }
+
+    function majChampsType() {
+        const type = document.querySelector('input[name="type"]:checked')?.value;
+        const info = document.getElementById('info-coords');
+        const nomInput = document.getElementById('col-nom');
+        if (type === 'promesse') {
+            info.textContent = 'Promesse : renseigne le Nom + Téléphone ou Email pour la relance RIB / CERFA.';
+            info.className = 'text-xs font-bold text-blue-700';
+            nomInput.required = true;
+        } else {
+            info.textContent = 'Optionnel en Espèces/CB (utile si le donateur veut un reçu CERFA).';
+            info.className = 'text-xs text-slate-500';
+            nomInput.required = false;
+        }
+    }
+
+    function escapeHtml(t) {
+        const d = document.createElement('div');
+        d.textContent = t ?? '';
+        return d.innerHTML;
+    }
+
+    async function chargerAlertes() {
+        try {
+            const res = await fetch('{{ path('app_collecteur_api_alertes') }}');
+            const data = await res.json();
+
+            const badge = document.getElementById('badge-alertes');
+            if (data.nbEnAttente > 0) {
+                badge.textContent = data.nbEnAttente;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            // Déclenche bip + notif si une NOUVELLE alerte vient d'arriver
+            if (dernierMaxId !== null && data.maxIdEnAttente > dernierMaxId) {
+                if (sonActif) jouerBip();
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification('Nouvelle alerte Gala !', { body: 'Une table demande un collecteur.' });
+                }
+            }
+            dernierMaxId = data.maxIdEnAttente;
+
+            const conteneur = document.getElementById('liste-alertes');
+            if (!data.alertes.length) {
+                conteneur.innerHTML = '<p class="text-sm text-slate-500 text-center py-3">Aucune table n\'appelle pour le moment.</p>';
+                return;
+            }
+
+            conteneur.innerHTML = data.alertes.map((a) => {
+                const estAttente = a.statut === 'en_attente';
+                const bordure = a.prioritaire
+                    ? 'border-amber-400 bg-amber-50'
+                    : (estAttente ? 'border-red-300 bg-red-50' : 'border-lime-300 bg-lime-50');
+
+                let boutons = '';
+                if (estAttente) {
+                    boutons = `<button onclick="prendreAppel(${a.id})"
+                        class="w-full py-3 rounded-xl bg-espoir-fonce text-white font-bold text-sm active:scale-95">
+                        J'y vais !
+                    </button>`;
+                } else if (a.estAMoi) {
+                    boutons = `<div class="grid grid-cols-2 gap-2">
+                        <button onclick="allerEncaisser('${escapeHtml(a.table)}')"
+                            class="py-2.5 rounded-xl bg-espoir-fonce text-white font-bold text-xs">
+                            Encaisser
+                        </button>
+                        <button onclick="terminerAppel(${a.id})"
+                            class="py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs">
+                            Terminé ✓
+                        </button>
+                    </div>`;
+                } else {
+                    boutons = `<div class="text-xs font-bold text-lime-900">Pris en charge par ${escapeHtml(a.collecteurNom)}</div>`;
+                }
+
+                return `
+                    <div class="p-3.5 rounded-2xl border ${bordure} space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="font-black text-lg text-slate-900">
+                                    ${a.prioritaire ? '★ ' : ''}Table ${escapeHtml(a.table)}
+                                </div>
+                                ${a.note ? `<div class="text-xs text-slate-700 mt-0.5">${escapeHtml(a.note)}</div>` : ''}
+                            </div>
+                            <span class="text-xs font-semibold text-slate-500 shrink-0">${a.heure}</span>
+                        </div>
+                        ${boutons}
+                    </div>
+                `;
+            }).join('');
+        } catch (e) {
+            console.error('Erreur alertes:', e);
+        }
+    }
+
+    async function prendreAppel(id) {
+        const res = await fetch(`/collecteur/appel/${id}/prendre`, { method: 'POST' });
+        const data = await res.json();
+        if (!data.ok && data.message) alert(data.message);
+        chargerAlertes();
+    }
+
+    async function terminerAppel(id) {
+        await fetch(`/collecteur/appel/${id}/terminer`, { method: 'POST' });
+        chargerAlertes();
+    }
+
+    function allerEncaisser(table) {
+        document.getElementById('col-table').value = table;
+        document.getElementById('bloc-encaisser').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('col-montant').focus();
+    }
+
+    majChampsType();
+    chargerAlertes();
+    setInterval(chargerAlertes, 2000);
+</script>
+{% endblock %}
