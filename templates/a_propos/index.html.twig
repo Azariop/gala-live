@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zakariya Echafi — Développeur & Recherche de stage</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      background: #f7f8f2;
+      color: #1d2912;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 18px;
+      text-decoration: none;
+      color: #3f6a12;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .hero {
+      background: #1d2912;
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 28px 24px;
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(132, 177, 80, 0.22);
+      color: #d6f0b2;
+      border: 1px solid rgba(132, 177, 80, 0.45);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-family: Georgia, serif;
+      font-size: 30px;
+      margin: 0 0 6px;
+      font-weight: 600;
+    }
+    .hero p {
+      margin: 0;
+      color: #d9e2cf;
+      font-size: 15px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e4ead9;
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(29, 41, 18, 0.04);
+    }
+    .card h2 {
+      font-family: Georgia, serif;
+      font-size: 20px;
+      margin: 0 0 10px;
+      color: #1d2912;
+    }
+    .card p {
+      margin: 0 0 10px;
+      color: #374151;
+      font-size: 15px;
+    }
+    .card p:last-child { margin-bottom: 0; }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .tag {
+      background: #f1f6e9;
+      color: #2f5110;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .doua-card {
+      background: #fffbeb;
+      border: 1px solid #f1dda0;
+      border-radius: 18px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      color: #5c4409;
+      font-size: 14.5px;
+    }
+    .doua-card strong { color: #3d2c04; }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14.5px;
+      padding: 13px 18px;
+      border-radius: 999px;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-dark { background: #1d2912; color: #ffffff; }
+    .btn-green { background: #6ea32a; color: #ffffff; }
+    .btn-outline {
+      background: #ffffff;
+      color: #1d2912;
+      border: 1px solid #cbd5be;
+    }
+
+    .cv-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cv-header h2 { margin: 0; }
+    .cv-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cv-buttons .btn {
+      padding: 9px 15px;
+      font-size: 13.5px;
+    }
+    .pdf-viewer {
+      width: 100%;
+      height: 760px;
+      border: 1px solid #d9e2cc;
+      border-radius: 12px;
+      background: #f0f2ec;
+    }
+    .pdf-fallback {
+      padding: 24px;
+      text-align: center;
+      color: #4b5563;
+      font-size: 14px;
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 25px; }
+      .pdf-viewer { height: 500px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="back-link">← Retour à l'accueil du Gala</a>
+
+    <header class="hero">
+      <span class="badge">Recherche de stage • 2e année BUT Informatique</span>
+      <h1>Zakariya Echafi</h1>
+      <p>Étudiant à l'IUT de Valence · Développeur bénévole pour l'Association Espoir (Saint-Marcel-lès-Valence)</p>
+    </header>
+
+    <section class="card">
+      <h2>Ce que je fais</h2>
+      <p>
+        Salam alaykoum ! J'ai conçu et développé bénévolement cette application web de gestion de collecte,
+        d'alertes en salle et de suivi en direct sur grand écran pour le gala de l'Association Espoir.
+      </p>
+      <p>
+        En parallèle de mes études d'informatique, j'ai l'habitude de travailler en équipe et sous pression
+        (expérience en management d'équipe et engagement associatif).
+      </p>
+      <div class="tags">
+        <span class="tag">PHP / Symfony</span>
+        <span class="tag">Java</span>
+        <span class="tag">Python</span>
+        <span class="tag">C</span>
+        <span class="tag">SQL / PostgreSQL</span>
+        <span class="tag">Développement Web</span>
+        <span class="tag">Scrum Master</span>
+        <span class="tag">Permis B · Mobile</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Ce que je recherche</h2>
+      <p>
+        Pour valider ma 2e année de <strong>BUT Informatique</strong>, je recherche un
+        <strong>stage de 11 semaines à partir du 29 mars 2027</strong> en développement informatique
+        (web, applicatif ou logiciel).
+      </p>
+      <p>
+        Sérieux, autonome et motivé, je suis prêt à m'investir pleinement sur des projets concrets dès le premier jour.
+      </p>
+    </section>
+
+    <section class="doua-card">
+      <strong>Un petit mot &amp; une dou'a 🤲</strong><br><br>
+      Si vous — ou quelqu'un de votre entourage — connaissez une entreprise qui accueille des stagiaires en informatique,
+      un simple contact ou un partage de mon CV peut vraiment m'aider. Et même si ce n'est pas le cas, une petite dou'a
+      pour la réussite de mes études me fera énormément plaisir.<br><br>
+      Qu'Allah vous récompense généreusement, bénisse ce beau projet de centre et vous facilite dans tous vos biens.
+      BarakAllahu fikoum !
+    </section>
+
+    <section class="card">
+      <h2>Me contacter</h2>
+      <div class="contact-grid">
+        <a href="tel:+33756133564" class="btn btn-green">📞 07 56 13 35 64</a>
+        <a href="mailto:echafizakariya@gmail.com?subject=Stage%20BUT%20Informatique%20-%20Gala%20Association%20Espoir" class="btn btn-outline">
+          ✉️ echafizakariya@gmail.com
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cv-header">
+        <h2>Mon CV</h2>
+        <div class="cv-buttons">
+          <a href="/cv-zakariya-echafi.pdf" target="_blank" rel="noopener" class="btn btn-outline">
+            Ouvrir en plein écran
+          </a>
+          <a href="/cv-zakariya-echafi.pdf" download="CV-Zakariya-Echafi.pdf" class="btn btn-dark">
+            ⬇ Télécharger le PDF
+          </a>
+        </div>
+      </div>
+
+      <object data="/cv-zakariya-echafi.pdf#view=FitH" type="application/pdf" class="pdf-viewer">
+        <div class="pdf-fallback">
+          <p>Votre navigateur mobile ne permet pas d'afficher le PDF directement ici.</p>
+          <a href="/cv-zakariya-echafi.pdf" target="_blank" rel="noopener" class="btn btn-dark">
+            📄 Ouvrir / Télécharger mon CV (PDF)
+          </a>
+        </div>
+      </object>
+    </section>
+  </div>
+</body>
+</html>
