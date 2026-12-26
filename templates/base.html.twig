@@ -73,5 +73,14 @@
     </main>
 
     {% block javascripts %}{% endblock %}
+    {% block footer %}
+<footer style="margin:28px auto 18px;padding:12px 16px;text-align:center;font-family:system-ui,-apple-system,sans-serif;font-size:12px;color:#7a8475;">
+  © {{ "now"|date("Y") }} Association Espoir — Saint-Marcel-lès-Valence ·
+  Réalisé par
+  <a href="{{ path('app_echafi_zakariya') }}" style="color:#55614f;text-decoration:underline;text-underline-offset:3px;">
+    Zakariya Echafi
+  </a>
+</footer>
+{% endblock %}
 </body>
 </html>
